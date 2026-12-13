@@ -1,0 +1,363 @@
+/* ==========================================================================
+   MODAL & TOAST: Order Modal, Invoice/Payment View, Testimoni Modal & Toast
+   ========================================================================== */
+/* ================= MODAL PEMESANAN ================= */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(4, 7, 15, 0.82);
+    backdrop-filter: blur(8px);
+}
+
+.modal-overlay.open {
+    display: flex;
+}
+
+.modal-dialog {
+    width: 100%;
+    max-width: 520px;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: var(--radius-lg);
+    background: var(--bg-secondary);
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    padding: 24px;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.modal-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.modal-title-group img {
+    width: 36px;
+    height: 36px;
+}
+
+.modal-title-group h3 {
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.modal-title-group p {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.modal-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.modal-close:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #CBD5E1;
+    margin-bottom: 6px;
+}
+
+.req {
+    color: var(--rose);
+}
+
+.form-control {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: var(--bg-primary);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 14px;
+    color: #fff;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.form-control:focus {
+    border-color: var(--cyan);
+}
+
+.form-hint {
+    font-size: 11.5px;
+    color: var(--amber);
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mandiri-note {
+    display: none;
+    font-size: 12px;
+    color: #D8B4FE;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(168, 85, 247, 0.14);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.mandiri-note.show {
+    display: block;
+}
+
+.modal-duration-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.modal-duration-btn {
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    background: var(--bg-primary);
+    color: #CBD5E1;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.modal-duration-btn:hover:not(:disabled) {
+    border-color: var(--cyan);
+    color: #fff;
+}
+
+.modal-duration-btn.active {
+    background: linear-gradient(90deg, var(--blue), var(--purple));
+    color: #fff;
+    border-color: transparent;
+}
+
+.modal-duration-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.summary-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(56, 189, 248, 0.09);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    margin-bottom: 16px;
+}
+
+.summary-total {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--cyan);
+}
+
+.summary-sub {
+    font-size: 12px;
+    color: var(--emerald);
+    font-weight: 600;
+}
+
+.preview-box {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--bg-primary);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 12px;
+    color: #CBD5E1;
+    white-space: pre-wrap;
+    line-height: 1.5;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.form-error {
+    display: none;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(251, 113, 133, 0.14);
+    border: 1px solid rgba(251, 113, 133, 0.4);
+    color: #FECDD3;
+    font-size: 12.5px;
+    margin-bottom: 14px;
+}
+
+.form-error.show {
+    display: block;
+}
+
+.checklist-box {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(56, 189, 248, 0.07);
+    border: 1px solid rgba(56, 189, 248, 0.26);
+    margin-bottom: 15px;
+}
+
+.checklist-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 12.5px;
+    color: #E2E8F0;
+    line-height: 1.5;
+}
+
+.checklist-label input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    accent-color: var(--cyan);
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+/* Pilihan Metode Pembayaran & Invoice Payment Gateway */
+.payment-method-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.payment-method-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    background: var(--bg-primary);
+    color: #CBD5E1;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.payment-method-btn:hover {
+    border-color: var(--cyan);
+    color: #fff;
+}
+
+.payment-method-btn.active {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: var(--cyan);
+    color: #fff;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+}
+
+.payment-result-box {
+    display: none;
+    text-align: center;
+    padding: 12px 4px 4px;
+}
+
+.payment-result-box.show {
+    display: block;
+}
+
+.invoice-card {
+    text-align: left;
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--bg-primary);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    margin: 16px 0;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.invoice-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--text-muted);
+}
+
+.invoice-row strong {
+    color: #fff;
+    text-align: right;
+}
+
+.invoice-row.invoice-total {
+    padding-top: 10px;
+    margin-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 15px;
+}
+
+.invoice-row.invoice-total strong {
+    color: var(--cyan);
+}
+
+.modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+/* ================= TOAST ================= */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%);
+    z-index: 80;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100% - 32px);
+    padding: 12px 18px;
+    border-radius: var(--radius-full);
+    background: #0F172A;
+    border: 1px solid var(--emerald);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+.toast.show {
+    display: inline-flex;
+}

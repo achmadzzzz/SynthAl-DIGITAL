@@ -1,0 +1,43 @@
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+/* ================= RESPONSIVE BREAKPOINTS ================= */
+@media (min-width: 640px) {
+    .duration-tabs {
+        grid-template-columns: repeat(4, auto);
+        width: auto;
+    }
+    .modal-duration-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .steps-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .testimonials-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 768px) {
+    .nav-links {
+        display: flex;
+    }
+    .menu-toggle {
+        display: none;
+    }
+    .highlights-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .pricing-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (min-width: 1024px) {
+    .steps-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .testimonials-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
