@@ -131,7 +131,8 @@ window.SynthAI = window.SynthAI || {};
         renderLoading(container);
 
         try {
-            const response = await fetch(apiUrl, { method: 'GET', cache: 'no-store' });
+            const fetchUrl = apiUrl + (apiUrl.includes('?') ? '&' : '?') + 'action=testimoni';
+            const response = await fetch(fetchUrl, { method: 'GET', cache: 'no-store' });
             if (!response.ok) throw new Error('HTTP ' + response.status);
 
             const result = await response.json();
