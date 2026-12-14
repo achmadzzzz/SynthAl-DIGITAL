@@ -20,6 +20,9 @@ window.SynthAI = window.SynthAI || {};
     let selectedOrderType = 'baru';
     let selectedPaymentMethod = 'QRIS';
     let lastGeneratedInvoiceId = '';
+    let statusPollTimer = null;
+    let isPollingStatus = false;
+    let currentPaymentStatus = 'PENDING';
 
     const ORDER_TYPE_LABELS = {
         baru: 'Langganan Baru',
@@ -183,9 +186,26 @@ window.SynthAI = window.SynthAI || {};
             const orderTypeLabel = ORDER_TYPE_LABELS[selectedOrderType] || 'Langganan Baru';
             const payLabel = PAYMENT_METHOD_LABELS[selectedPaymentMethod] || selectedPaymentMethod;
 
-            const lines = ['Halo Admin SynthAI Digital, saya ingin memesan:', ''];
+            const isRenewal = selectedOrderType === 'perpanjangan';
+            const isPaid = !isPreview && currentPaymentStatus === 'PAID';
+
+            let greeting;
+            if (isPaid && isRenewal) {
+                greeting = 'Halo Admin SynthAI Digital, saya sudah menyelesaikan pembayaran untuk perpanjangan akun:';
+            } else if (isPaid) {
+                greeting = 'Halo Admin SynthAI Digital, saya sudah menyelesaikan pembayaran untuk langganan baru:';
+            } else if (isRenewal) {
+                greeting = 'Halo Admin SynthAI Digital, saya ingin memperpanjang langganan akun:';
+            } else {
+                greeting = 'Halo Admin SynthAI Digital, saya ingin memesan langganan baru:';
+            }
+
+            const lines = [greeting, ''];
             if (lastGeneratedInvoiceId && !isPreview) {
                 lines.push('*No. Invoice:* ' + lastGeneratedInvoiceId);
+            }
+            if (isPaid) {
+                lines.push('*Status Pembayaran:* LUNAS (PAID)');
             }
             lines.push(
                 '*Jenis Pesanan:* ' + orderTypeLabel,
@@ -199,11 +219,33 @@ window.SynthAI = window.SynthAI || {};
             if (noteVal) {
                 lines.push('*Catatan:* ' + noteVal);
             }
-            lines.push('', 'Mohon diproses ya Admin. Terima kasih!');
+
+            let closing;
+            if (isPaid && isRenewal) {
+                closing = 'Mohon segera perpanjang masa aktif akun Gmail di atas ya Admin. Terima kasih!';
+            } else if (isPaid) {
+                closing = 'Mohon segera kirimkan undangan Google Family ke Gmail di atas ya Admin. Terima kasih!';
+            } else if (isRenewal) {
+                closing = 'Mohon bantu proses perpanjangan masa aktif akun Gmail di atas ya Admin. Terima kasih!';
+            } else {
+                closing = 'Mohon diproses ya Admin. Terima kasih!';
+            }
+
+            lines.push('', closing);
             return lines.join('\n');
         }
 
+        function stopPaymentStatusPolling() {
+            if (statusPollTimer) {
+                clearInterval(statusPollTimer);
+                statusPollTimer = null;
+            }
+            isPollingStatus = false;
+        }
+
         function resetOrderPaymentView() {
+            stopPaymentStatusPolling();
+            currentPaymentStatus = 'PENDING';
             orderFormEl.style.display = 'block';
             if (paymentResultBox) paymentResultBox.classList.remove('show');
             if (payGatewayBtn) {
@@ -251,6 +293,7 @@ window.SynthAI = window.SynthAI || {};
         }
 
         function closeModal() {
+            stopPaymentStatusPolling();
             orderModal.classList.remove('open');
             document.body.style.overflow = '';
         }
@@ -280,6 +323,100 @@ window.SynthAI = window.SynthAI || {};
             return composeMessage(false);
         }
 
+        function applyPaymentStatusUI(status) {
+            const normalized = String(status || 'PENDING').toUpperCase();
+            currentPaymentStatus = normalized;
+
+            const badge = document.getElementById('invStatusBadge');
+            const titleEl = document.getElementById('paymentResultTitle');
+            const descEl = document.getElementById('paymentResultDesc');
+            const iconEl = document.getElementById('paymentResultIcon');
+            const backBtn = document.getElementById('backToOrderFormBtn');
+
+            if (normalized === 'PAID') {
+                if (badge) {
+                    badge.textContent = 'Lunas (PAID)';
+                    badge.className = 'inv-status-badge status-paid';
+                }
+                if (titleEl) titleEl.textContent = 'Pembayaran Berhasil!';
+                if (descEl) {
+                    descEl.textContent = selectedOrderType === 'perpanjangan'
+                        ? 'Pembayaran Anda telah terverifikasi otomatis. Admin sedang memproses perpanjangan masa aktif akun Gmail Anda tanpa perlu pindah grup.'
+                        : 'Pembayaran Anda telah terverifikasi otomatis. Admin sedang memproses pengiriman undangan ke email Gmail Anda.';
+                }
+                if (iconEl) iconEl.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+                if (openGatewayLinkBtn) openGatewayLinkBtn.style.display = 'none';
+                if (backBtn) backBtn.style.display = 'none';
+            } else if (normalized === 'EXPIRED' || normalized === 'CANCELLED') {
+                if (badge) {
+                    badge.textContent = normalized === 'EXPIRED' ? 'Kedaluwarsa' : 'Dibatalkan';
+                    badge.className = 'inv-status-badge status-' + normalized.toLowerCase();
+                }
+                if (titleEl) titleEl.textContent = normalized === 'EXPIRED' ? 'Pembayaran Kedaluwarsa' : 'Pesanan Dibatalkan';
+                if (descEl) descEl.textContent = 'Batas waktu pembayaran telah berakhir atau transaksi dibatalkan. Silakan buat pesanan baru.';
+                if (iconEl) iconEl.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>';
+                if (openGatewayLinkBtn) openGatewayLinkBtn.style.display = 'none';
+                if (backBtn) {
+                    backBtn.style.display = 'inline-flex';
+                    backBtn.textContent = 'Buat Pesanan Baru';
+                }
+            } else {
+                if (badge) {
+                    badge.textContent = normalized === 'CHALLENGE' ? 'Dalam Verifikasi' : 'Menunggu Pembayaran';
+                    badge.className = 'inv-status-badge status-pending';
+                }
+                if (iconEl) iconEl.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>';
+                if (backBtn) {
+                    backBtn.style.display = 'inline-flex';
+                    backBtn.textContent = 'Batalkan Pesanan';
+                }
+            }
+        }
+
+        async function checkPaymentStatusOnce(orderId) {
+            const gatewayUrl = (typeof PAYMENT_GATEWAY_API_URL === 'string') ? PAYMENT_GATEWAY_API_URL.trim() : '';
+            if (!orderId || !gatewayUrl || isPollingStatus) return;
+
+            isPollingStatus = true;
+            try {
+                const response = await fetch(gatewayUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'check_payment_status',
+                        order_id: orderId
+                    })
+                });
+                if (!response.ok) return;
+                const result = await response.json();
+                if (result && result.status === 'success' && result.payment_status) {
+                    const nextStatus = String(result.payment_status).toUpperCase();
+                    if (nextStatus !== currentPaymentStatus) {
+                        applyPaymentStatusUI(nextStatus);
+                        if (nextStatus === 'PAID') {
+                            stopPaymentStatusPolling();
+                            showToast('Pembayaran berhasil terverifikasi!');
+                        } else if (nextStatus === 'EXPIRED' || nextStatus === 'CANCELLED') {
+                            stopPaymentStatusPolling();
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error('[SynthAI Poll Status]', err);
+            } finally {
+                isPollingStatus = false;
+            }
+        }
+
+        function startPaymentStatusPolling(orderId) {
+            stopPaymentStatusPolling();
+            const gatewayUrl = (typeof PAYMENT_GATEWAY_API_URL === 'string') ? PAYMENT_GATEWAY_API_URL.trim() : '';
+            if (!orderId || !gatewayUrl) return;
+            statusPollTimer = setInterval(() => {
+                checkPaymentStatusOnce(orderId);
+            }, 5000);
+        }
+
         function showPaymentResult(orderId, pkgName, durText, emailVal, totalNum, paymentUrl) {
             lastGeneratedInvoiceId = orderId;
             document.getElementById('invOrderId').textContent = orderId;
@@ -289,12 +426,15 @@ window.SynthAI = window.SynthAI || {};
                 PAYMENT_METHOD_LABELS[selectedPaymentMethod] || selectedPaymentMethod;
             document.getElementById('invTotal').textContent = formatRupiah(totalNum);
 
+            applyPaymentStatusUI('PENDING');
+
             if (paymentUrl) {
                 document.getElementById('paymentResultTitle').textContent = 'Invoice Siap Dibayar';
                 document.getElementById('paymentResultDesc').textContent =
                     'Silakan klik tombol "Buka Halaman Pembayaran" di bawah untuk menyelesaikan transaksi. Pesanan akan terverifikasi otomatis setelah bayar.';
                 openGatewayLinkBtn.href = paymentUrl;
                 openGatewayLinkBtn.style.display = 'inline-flex';
+                startPaymentStatusPolling(orderId);
             } else {
                 document.getElementById('paymentResultTitle').textContent = 'Invoice Pesanan Dibuat';
                 document.getElementById('paymentResultDesc').textContent =
@@ -426,7 +566,50 @@ window.SynthAI = window.SynthAI || {};
             openWhatsApp(ADMIN_WA, composeMessage(false));
         });
 
-        document.getElementById('backToOrderFormBtn').addEventListener('click', resetOrderPaymentView);
+        const backToOrderFormBtn = document.getElementById('backToOrderFormBtn');
+        if (backToOrderFormBtn) {
+            backToOrderFormBtn.addEventListener('click', async () => {
+                if (currentPaymentStatus !== 'PENDING') {
+                    resetOrderPaymentView();
+                    return;
+                }
+
+                const gatewayUrl = (typeof PAYMENT_GATEWAY_API_URL === 'string') ? PAYMENT_GATEWAY_API_URL.trim() : '';
+                const emailVal = document.getElementById('buyerEmail').value.trim();
+
+                if (lastGeneratedInvoiceId && gatewayUrl) {
+                    backToOrderFormBtn.disabled = true;
+                    backToOrderFormBtn.textContent = 'Membatalkan Pesanan...';
+                    try {
+                        await fetch(gatewayUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify({
+                                action: 'cancel_payment',
+                                order_id: lastGeneratedInvoiceId,
+                                email: emailVal
+                            })
+                        });
+                    } catch (err) {
+                        console.error('[SynthAI Cancel Order]', err);
+                    } finally {
+                        backToOrderFormBtn.disabled = false;
+                        backToOrderFormBtn.textContent = 'Batalkan Pesanan';
+                    }
+                    resetOrderPaymentView();
+                    showToast('Pesanan dibatalkan.');
+                    return;
+                }
+
+                resetOrderPaymentView();
+            });
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && orderModal.classList.contains('open') && lastGeneratedInvoiceId && currentPaymentStatus === 'PENDING') {
+                checkPaymentStatusOnce(lastGeneratedInvoiceId);
+            }
+        });
 
         return { closeModal, isOpen: () => orderModal.classList.contains('open') };
     }
