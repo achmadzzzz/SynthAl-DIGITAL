@@ -292,7 +292,7 @@ window.SynthAI = window.SynthAI || {};
             if (paymentUrl) {
                 document.getElementById('paymentResultTitle').textContent = 'Invoice Siap Dibayar';
                 document.getElementById('paymentResultDesc').textContent =
-                    'Klik tombol di bawah untuk membuka halaman pembayaran otomatis. Pesanan akan langsung terverifikasi setelah transfer berhasil.';
+                    'Silakan klik tombol "Buka Halaman Pembayaran" di bawah untuk menyelesaikan transaksi. Pesanan akan terverifikasi otomatis setelah bayar.';
                 openGatewayLinkBtn.href = paymentUrl;
                 openGatewayLinkBtn.style.display = 'inline-flex';
             } else {
@@ -400,8 +400,11 @@ window.SynthAI = window.SynthAI || {};
                 if (result && result.status === 'success' && result.payment_url) {
                     const finalId = result.order_id || localOrderId;
                     showPaymentResult(finalId, pkg.name, durText, emailVal, totalNum, result.payment_url);
-                    showToast('Link pembayaran otomatis berhasil dibuat!');
-                    window.open(result.payment_url, '_blank', 'noopener,noreferrer');
+                    showToast('Link pembayaran berhasil dibuat! Klik Buka Halaman Pembayaran.');
+                    const popup = window.open(result.payment_url, '_blank', 'noopener,noreferrer');
+                    if (!popup || popup.closed || typeof popup.closed === 'undefined') {
+                        openGatewayLinkBtn.focus();
+                    }
                 } else {
                     throw new Error((result && result.message) || 'Gagal membuat transaksi pembayaran.');
                 }
