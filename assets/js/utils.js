@@ -59,27 +59,6 @@ window.SynthAI = window.SynthAI || {};
         return html;
     }
 
-    async function copyToClipboard(text) {
-        if (navigator.clipboard && window.isSecureContext) {
-            await navigator.clipboard.writeText(text);
-            return;
-        }
-
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-
-        try {
-            const ok = document.execCommand('copy');
-            if (!ok) throw new Error('execCommand copy failed');
-        } finally {
-            document.body.removeChild(ta);
-        }
-    }
-
     function openWhatsApp(phone, message) {
         const url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
         window.open(url, '_blank', 'noopener,noreferrer');
@@ -92,7 +71,6 @@ window.SynthAI = window.SynthAI || {};
         formatTanggalID,
         getInitials,
         renderStars,
-        copyToClipboard,
         openWhatsApp
     };
 })(window.SynthAI);

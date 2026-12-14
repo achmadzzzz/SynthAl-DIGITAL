@@ -5,22 +5,10 @@ window.SynthAI = window.SynthAI || {};
 
 (function (ns) {
     const { CONFIG, utils } = ns;
-    const { TESTIMONIAL_API_URL, ADMIN_WA } = CONFIG;
+    const { TESTIMONIAL_API_URL } = CONFIG;
     const { showToast, escapeHtml, formatTanggalID, getInitials, renderStars } = utils;
 
     let selectedRating = 5;
-
-    function getTestimonialWaUrl() {
-        const waReviewText = encodeURIComponent(
-            'Halo Admin SynthAI Digital, saya ingin memberikan testimoni setelah menggunakan layanan Google AI:\n\n' +
-            '*Nama:* \n' +
-            '*Profesi:* \n' +
-            '*Paket yang dibeli:* \n' +
-            '*Rating (1-5):* 5\n' +
-            '*Ulasan:* '
-        );
-        return 'https://wa.me/' + ADMIN_WA + '?text=' + waReviewText;
-    }
 
     function renderLoading(container) {
         let skeletons = '<div class="testimonials-grid" aria-busy="true" aria-label="Memuat testimoni">';
@@ -52,9 +40,6 @@ window.SynthAI = window.SynthAI || {};
                 '<p>Belum ada testimoni yang ditampilkan saat ini. Jadilah pelanggan pertama yang membagikan pengalaman menggunakan layanan Google AI di SynthAI Digital!</p>' +
                 '<div class="empty-actions">' +
                     '<button type="button" class="btn btn-cyan trigger-open-testi-modal">Tulis Testimoni Pertama</button>' +
-                    '<a href="' + getTestimonialWaUrl() + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline">' +
-                        'Kirim via WhatsApp' +
-                    '</a>' +
                 '</div>' +
             '</div>';
     }
@@ -110,9 +95,6 @@ window.SynthAI = window.SynthAI || {};
         html +=
             '<div class="testimonial-cta-wrap">' +
                 '<button type="button" class="btn btn-cyan trigger-open-testi-modal">&#9997; Tulis Testimoni Anda</button>' +
-                '<a href="' + getTestimonialWaUrl() + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline">' +
-                    'Kirim via WhatsApp' +
-                '</a>' +
             '</div>';
 
         container.innerHTML = html;
@@ -327,7 +309,7 @@ window.SynthAI = window.SynthAI || {};
                         throw new Error((result && result.message) || 'Terjadi kesalahan saat mengirim testimoni.');
                     }
                 } catch (err) {
-                    testiFormError.textContent = 'Gagal mengirim testimoni saat ini. Silakan coba lagi beberapa saat lagi atau kirim via WhatsApp.';
+                    testiFormError.textContent = 'Gagal mengirim testimoni saat ini. Silakan coba lagi beberapa saat lagi.';
                     testiFormError.classList.add('show');
                     submitTestiBtn.disabled = false;
                     submitTestiBtn.textContent = 'Kirim Testimoni';

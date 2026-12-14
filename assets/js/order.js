@@ -13,12 +13,18 @@ window.SynthAI = window.SynthAI || {};
         PACKAGES,
         ACTIVE_PACKAGE_KEYS
     } = CONFIG;
-    const { formatRupiah, showToast, copyToClipboard, openWhatsApp } = utils;
+    const { formatRupiah, showToast, openWhatsApp } = utils;
 
     let currentDuration = '1';
     let modalDuration = '1';
+    let selectedOrderType = 'baru';
     let selectedPaymentMethod = 'QRIS';
     let lastGeneratedInvoiceId = '';
+
+    const ORDER_TYPE_LABELS = {
+        baru: 'Langganan Baru',
+        perpanjangan: 'Perpanjangan Akun'
+    };
 
     /**
      * Katalog Duration Tabs & Aturan Khusus Kartu Mandiri (hanya 1 Bulan)
@@ -116,6 +122,9 @@ window.SynthAI = window.SynthAI || {};
         const closeModalBtn = document.getElementById('closeModalBtn');
         const modalPackage = document.getElementById('modalPackage');
         const modalDurationBtns = document.querySelectorAll('.modal-duration-btn');
+        const orderTypeBtns = document.querySelectorAll('.order-type-btn');
+        const renewalNote = document.getElementById('renewalNote');
+        const emailReqCheckText = document.getElementById('emailReqCheckText');
         const paymentMethodBtns = document.querySelectorAll('.payment-method-btn');
         const mandiriDurationNote = document.getElementById('mandiriDurationNote');
         const formError = document.getElementById('formError');
@@ -124,6 +133,23 @@ window.SynthAI = window.SynthAI || {};
         const openGatewayLinkBtn = document.getElementById('openGatewayLinkBtn');
 
         if (!orderModal || !orderFormEl || !modalPackage) return null;
+
+        function setOrderType(type) {
+            selectedOrderType = type === 'perpanjangan' ? 'perpanjangan' : 'baru';
+            const isRenewal = selectedOrderType === 'perpanjangan';
+
+            orderTypeBtns.forEach((btn) => {
+                btn.classList.toggle('active', btn.getAttribute('data-order-type-choice') === selectedOrderType);
+            });
+
+            if (renewalNote) renewalNote.classList.toggle('show', isRenewal);
+
+            if (emailReqCheckText) {
+                emailReqCheckText.innerHTML = isRenewal
+                    ? 'Saya pastikan alamat <strong>Gmail pribadi</strong> di atas adalah akun yang sedang aktif berlangganan di SynthAI Digital dan siap diperpanjang.'
+                    : 'Saya pastikan menggunakan <strong>Gmail pribadi wilayah Indonesia</strong>, tidak sedang tergabung di family lain, dan belum pernah pindah family dalam 12 bulan terakhir.';
+            }
+        }
 
         function syncModalDurationRules() {
             const pkg = PACKAGES[modalPackage.value];
@@ -154,6 +180,7 @@ window.SynthAI = window.SynthAI || {};
 
             const name = nameVal || (isPreview ? '[Nama Anda]' : '');
             const email = emailVal || (isPreview ? '[emailanda@gmail.com]' : '');
+            const orderTypeLabel = ORDER_TYPE_LABELS[selectedOrderType] || 'Langganan Baru';
             const payLabel = PAYMENT_METHOD_LABELS[selectedPaymentMethod] || selectedPaymentMethod;
 
             const lines = ['Halo Admin SynthAI Digital, saya ingin memesan:', ''];
@@ -161,6 +188,7 @@ window.SynthAI = window.SynthAI || {};
                 lines.push('*No. Invoice:* ' + lastGeneratedInvoiceId);
             }
             lines.push(
+                '*Jenis Pesanan:* ' + orderTypeLabel,
                 '*Nama:* ' + name,
                 '*Paket:* ' + pkg.name,
                 '*Durasi:* ' + durText,
@@ -180,7 +208,7 @@ window.SynthAI = window.SynthAI || {};
             if (paymentResultBox) paymentResultBox.classList.remove('show');
             if (payGatewayBtn) {
                 payGatewayBtn.disabled = false;
-                payGatewayBtn.textContent = 'Bayar Otomatis Sekarang';
+                payGatewayBtn.textContent = 'Bayar Sekarang';
             }
             lastGeneratedInvoiceId = '';
         }
@@ -200,16 +228,18 @@ window.SynthAI = window.SynthAI || {};
                 pkg.savings[effectiveDuration] || 'Harga normal bulanan';
             document.getElementById('modalPerMonth').textContent =
                 months > 1 ? '≈ ' + formatRupiah(perMonth) + ' / bulan' : '';
-            document.getElementById('messagePreview').textContent = composeMessage(true);
+            const previewEl = document.getElementById('messagePreview');
+            if (previewEl) previewEl.textContent = composeMessage(true);
         }
 
-        function openModal(packageKey) {
+        function openModal(packageKey, orderType) {
             const pkg = PACKAGES[packageKey];
             if (!pkg) return;
             if (pkg.onlyOneMonth && currentDuration !== '1') return;
 
             modalPackage.value = packageKey;
             modalDuration = pkg.onlyOneMonth ? '1' : currentDuration;
+            setOrderType(orderType || 'baru');
             const emailCheckEl = document.getElementById('emailReqCheck');
             if (emailCheckEl) emailCheckEl.checked = false;
             formError.classList.remove('show');
@@ -279,7 +309,17 @@ window.SynthAI = window.SynthAI || {};
         document.querySelectorAll('[data-order-package]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 if (btn.disabled) return;
-                openModal(btn.getAttribute('data-order-package'));
+                openModal(
+                    btn.getAttribute('data-order-package'),
+                    btn.getAttribute('data-order-type')
+                );
+            });
+        });
+
+        orderTypeBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                setOrderType(btn.getAttribute('data-order-type-choice'));
+                updateModalSummary();
             });
         });
 
@@ -342,6 +382,7 @@ window.SynthAI = window.SynthAI || {};
                     body: JSON.stringify({
                         action: 'create_payment',
                         order_id: localOrderId,
+                        jenis_pesanan: ORDER_TYPE_LABELS[selectedOrderType] || 'Langganan Baru',
                         nama: nameVal,
                         email: emailVal,
                         paket_key: pkgKey,
@@ -365,10 +406,11 @@ window.SynthAI = window.SynthAI || {};
                     throw new Error((result && result.message) || 'Gagal membuat transaksi pembayaran.');
                 }
             } catch (err) {
+                console.error('[SynthAI Order]', err);
                 formError.textContent = 'Pembayaran otomatis sedang mengalami gangguan. Silakan coba lagi atau pesan langsung via WhatsApp Admin.';
                 formError.classList.add('show');
                 payGatewayBtn.disabled = false;
-                payGatewayBtn.textContent = 'Bayar Otomatis Sekarang';
+                payGatewayBtn.textContent = 'Bayar Sekarang';
             }
         });
 
@@ -382,17 +424,6 @@ window.SynthAI = window.SynthAI || {};
         });
 
         document.getElementById('backToOrderFormBtn').addEventListener('click', resetOrderPaymentView);
-
-        document.getElementById('copyOrderBtn').addEventListener('click', async () => {
-            const msg = validateForm();
-            if (!msg) return;
-            try {
-                await copyToClipboard(msg);
-                showToast('Format pesanan disalin! Silakan tempel di WhatsApp.');
-            } catch (err) {
-                showToast('Gagal menyalin, silakan kirim langsung via WhatsApp.');
-            }
-        });
 
         return { closeModal, isOpen: () => orderModal.classList.contains('open') };
     }

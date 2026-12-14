@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SynthAI Digital — Google AI Plus &amp; Pro Resmi</title>
-    <meta name="description" content="Langganan Google AI Plus &amp; Pro resmi langsung di email Gmail pribadi tanpa password. Paket Lega maks. 3 user, cloud hingga 5 TB, proses cepat 5–15 menit via WhatsApp.">
+    <meta name="description" content="Langganan Google AI Plus &amp; Pro resmi langsung di email Gmail pribadi tanpa password. Paket Lega maks. 3 user, cloud hingga 5 TB, pembayaran otomatis, proses cepat 5–15 menit.">
     <!-- Open Graph / Social Media Link Preview -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://achmadzzzz.github.io/SynthAl-DIGITAL/">
     <meta property="og:title" content="SynthAI Digital — Google AI Plus &amp; Pro Resmi">
     <meta property="og:description" content="Aktifkan Google AI Plus &amp; Pro + Google Cloud hingga 5 TB langsung di Gmail pribadi tanpa password. Mulai Rp 50.000/bln, proses 5–15 menit.">
+    <meta property="og:image" content="https://achmadzzzz.github.io/SynthAl-DIGITAL/assets/img/logo.webp">
     <meta name="twitter:card" content="summary">
     <!-- Favicon Logo Resmi SynthAI Digital -->
     <link rel="icon" type="image/webp" href="assets/img/logo.webp">
@@ -326,7 +327,7 @@
             <div class="payment-strip" aria-label="Metode Pembayaran yang Diterima">
                 <div class="payment-strip-info">
                     <div class="payment-strip-title">Metode Pembayaran Tersedia</div>
-                    <div class="payment-strip-sub">Transaksi aman &amp; cepat langsung via WhatsApp Admin</div>
+                    <div class="payment-strip-sub">Pembayaran otomatis &amp; terverifikasi instan (tersedia juga opsi manual via WhatsApp)</div>
                 </div>
                 <div class="payment-badges">
                     <span class="payment-pill">
@@ -447,13 +448,13 @@
                 </div>
                 <div class="step-card">
                     <div class="step-num">2</div>
-                    <h3>Isi Form &amp; Kirim WA</h3>
-                    <p>Masukkan nama dan alamat Gmail pribadi Anda (tanpa password), lalu kirim format pesanan otomatis ke WhatsApp admin.</p>
+                    <h3>Isi Form &amp; Pilih Jenis Pesanan</h3>
+                    <p>Pilih <strong>Langganan Baru</strong> atau <strong>Perpanjangan Akun</strong>, masukkan nama dan alamat Gmail pribadi Anda (tanpa password), lalu pilih metode pembayaran.</p>
                 </div>
                 <div class="step-card">
                     <div class="step-num">3</div>
-                    <h3>Konfirmasi Pembayaran</h3>
-                    <p>Lakukan pembayaran sesuai instruksi dari admin SynthAI Digital dan kirimkan bukti transfer pada chat WhatsApp.</p>
+                    <h3>Bayar Otomatis / Konfirmasi</h3>
+                    <p>Klik <strong>Bayar Sekarang</strong> untuk menyelesaikan pembayaran otomatis (QRIS, BCA VA, DANA, ShopeePay), atau pilih opsi manual via WhatsApp Admin.</p>
                 </div>
                 <div class="step-card">
                     <div class="step-num">4</div>
@@ -554,7 +555,12 @@
                         <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                     </button>
                     <div class="faq-answer">
-                        Sistem SynthAI Digital akan mengirimkan email pengingat otomatis sebelum masa aktif Anda berakhir. Untuk perpanjangan, cukup hubungi admin via WhatsApp dan sebutkan alamat email yang sedang aktif—masa aktif akan langsung disambung tanpa perlu pindah grup dan seluruh data tetap aman.
+                        Sistem SynthAI Digital akan mengirimkan email pengingat otomatis sebelum masa aktif Anda berakhir. Untuk perpanjangan, klik tombol di bawah untuk memilih paket, durasi, dan melakukan pembayaran (atau hubungi admin via WhatsApp). Setelah pembayaran terverifikasi, masa aktif akan langsung disambung tanpa perlu pindah grup dan seluruh data tetap aman.
+                        <div style="margin-top:12px;">
+                            <button type="button" class="btn btn-outline order-trigger-btn" data-order-package="plus-lega" data-order-type="perpanjangan" style="padding:8px 14px; font-size:13px;">
+                                Perpanjang Akun Sekarang
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -619,6 +625,17 @@
             </div>
 
             <form id="orderForm" novalidate>
+                <div class="form-group">
+                    <label class="form-label">Jenis Pesanan <span class="req">*</span></label>
+                    <div class="order-type-grid" id="orderTypeGroup" role="radiogroup" aria-label="Pilih Jenis Pesanan">
+                        <button type="button" class="order-type-btn active" data-order-type-choice="baru">Langganan Baru</button>
+                        <button type="button" class="order-type-btn" data-order-type-choice="perpanjangan">Perpanjangan Akun</button>
+                    </div>
+                    <div id="renewalNote" class="renewal-note">
+                        Masukkan alamat Gmail yang saat ini sedang aktif di SynthAI Digital agar masa aktif langsung disambung tanpa pindah grup.
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label for="modalPackage" class="form-label">Pilih Paket</label>
                     <select id="modalPackage" class="form-control">
@@ -690,32 +707,24 @@
 
                 <div class="form-group">
                     <label for="buyerNote" class="form-label">Catatan Tambahan (Opsional)</label>
-                    <textarea id="buyerNote" rows="2" class="form-control" placeholder="Contoh: Perpanjangan akun sebelumnya / bayar via QRIS"></textarea>
+                    <textarea id="buyerNote" rows="2" class="form-control" placeholder="Contoh: Aktivasi malam hari / info tambahan lainnya"></textarea>
                 </div>
 
                 <div class="checklist-box">
                     <label class="checklist-label" for="emailReqCheck">
                         <input type="checkbox" id="emailReqCheck">
-                        <span>Saya pastikan menggunakan <strong>Gmail pribadi wilayah Indonesia</strong>, tidak sedang tergabung di family lain, dan belum pernah pindah family dalam 12 bulan terakhir.</span>
+                        <span id="emailReqCheckText">Saya pastikan menggunakan <strong>Gmail pribadi wilayah Indonesia</strong>, tidak sedang tergabung di family lain, dan belum pernah pindah family dalam 12 bulan terakhir.</span>
                     </label>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Preview Pesan WhatsApp</label>
-                    <div id="messagePreview" class="preview-box"></div>
                 </div>
 
                 <div id="formError" class="form-error" role="alert"></div>
 
                 <div class="modal-actions">
                     <button type="submit" id="payGatewayBtn" class="btn btn-cyan">
-                        Bayar Otomatis Sekarang
+                        Bayar Sekarang
                     </button>
-                    <button id="orderWaBtn" type="button" class="btn btn-wa">
-                        Pesan / Konfirmasi via WhatsApp
-                    </button>
-                    <button id="copyOrderBtn" type="button" class="btn btn-outline">
-                        Salin Format Pesanan
+                    <button id="orderWaBtn" type="button" class="btn btn-outline">
+                        Bayar Manual / Tanya via WhatsApp
                     </button>
                 </div>
             </form>
@@ -857,7 +866,7 @@
     <!-- ================= TOAST NOTIFIKASI ================= -->
     <div id="toast" class="toast" role="status" aria-live="polite">
         <span style="color:#34D399;">&#10004;</span>
-        <span id="toastText">Format pesanan berhasil disalin!</span>
+        <span id="toastText"></span>
     </div>
 
 </body>
