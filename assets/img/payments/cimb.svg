@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 78 28" width="78" height="28" role="img" aria-label="CIMB Niaga">
+  <rect width="78" height="28" rx="6" fill="#780000"/>
+  <path d="M10 14l4-5h4l-4 5 4 5h-4l-4-5z" fill="#EC1C24"/>
+  <text x="48" y="18.5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="900" letter-spacing="0.5" fill="#FFFFFF">CIMB</text>
+</svg>

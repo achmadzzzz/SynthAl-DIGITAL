@@ -7,22 +7,28 @@ window.SynthAI = window.SynthAI || {};
     const { CONFIG, utils } = ns;
     const {
         ADMIN_WA,
-        PAYMENT_GATEWAY_API_URL,
-        PAYMENT_METHOD_LABELS,
+        API_URL,
+        ENABLED_PAYMENTS,
+        PAYMENT_METHODS,
         DURATION_LABELS,
         PACKAGES,
-        ACTIVE_PACKAGE_KEYS
+        ACTIVE_PACKAGE_KEYS,
+        VOUCHERS
     } = CONFIG;
-    const { formatRupiah, showToast, openWhatsApp } = utils;
+    const { formatRupiah, showToast, openWhatsApp, renderStars, escapeHtml } = utils;
 
     let currentDuration = '1';
     let modalDuration = '1';
+    let selectedPlusCatalogKey = 'plus-lega';
+    let selectedProCatalogKey = 'pro-lega';
     let selectedOrderType = 'baru';
     let selectedPaymentMethod = 'QRIS';
     let lastGeneratedInvoiceId = '';
     let statusPollTimer = null;
     let isPollingStatus = false;
     let currentPaymentStatus = 'PENDING';
+    let appliedVoucherCode = '';
+    let pendingPromoVoucher = '';
 
     const ORDER_TYPE_LABELS = {
         baru: 'Langganan Baru',
@@ -46,7 +52,7 @@ window.SynthAI = window.SynthAI || {};
                 mandiriCard.classList.remove('card-dimmed');
                 mandiriCard.removeAttribute('aria-disabled');
 
-                mandiriBadge.textContent = 'PROMO • KHUSUS 1 BULAN';
+                mandiriBadge.textContent = 'PROMO DESEMBER • KHUSUS 1 BULAN';
                 mandiriBadge.className = 'card-badge badge-promo';
 
                 mandiriMeta.textContent = 'Harga promo khusus 1 Bulan';
@@ -83,7 +89,12 @@ window.SynthAI = window.SynthAI || {};
 
             const months = parseInt(duration, 10);
             ACTIVE_PACKAGE_KEYS.forEach((key) => {
-                const pkg = PACKAGES[key];
+                let sourceKey = key;
+                if (key === 'pro-lega') sourceKey = selectedProCatalogKey;
+                else if (key === 'plus-lega') sourceKey = selectedPlusCatalogKey;
+
+                const pkg = PACKAGES[sourceKey];
+                if (!pkg) return;
                 const total = pkg.prices[duration];
                 const perMonth = Math.round(total / months);
 
@@ -107,13 +118,114 @@ window.SynthAI = window.SynthAI || {};
             updateMandiriCardState(duration);
         }
 
+        function renderPackageSocialProof(pkgKey, stat) {
+            const container = document.getElementById('social-proof-' + pkgKey);
+            if (!container) return;
+
+            const soldCount = stat && Number(stat.sold) > 0 ? Number(stat.sold) : 0;
+            const reviewCount = stat && Number(stat.reviewCount) > 0 ? Number(stat.reviewCount) : 0;
+            const ratingVal = stat && Number(stat.rating) > 0 ? Number(stat.rating) : 0;
+
+            const ratingHtml = reviewCount > 0
+                ? '<span class="card-stars" aria-hidden="true">' + renderStars(ratingVal) + '</span>' +
+                  '<span class="card-rating-num">' + ratingVal.toFixed(1) + '</span>' +
+                  '<span>(' + reviewCount + ')</span>'
+                : '<span class="card-rating-empty">Belum ada ulasan</span>';
+
+            container.innerHTML =
+                ratingHtml +
+                '<span>&bull;</span>' +
+                '<span class="card-sold-count">' + soldCount + ' terjual</span>';
+        }
+
+        async function loadPackageStatsFromAPI() {
+            const keys = ['plus-lega', 'plus-mandiri', 'pro-lega'];
+            const apiUrl = (typeof API_URL === 'string') ? API_URL.trim() : '';
+
+            if (!apiUrl) {
+                keys.forEach((k) => renderPackageSocialProof(k, { sold: 0, rating: 0, reviewCount: 0 }));
+                return;
+            }
+
+            try {
+                const fetchUrl = apiUrl + (apiUrl.includes('?') ? '&' : '?') + 'action=stats';
+                const response = await fetch(fetchUrl, { method: 'GET', cache: 'no-store' });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+
+                const result = await response.json();
+                if (!result || result.status !== 'success' || !result.stats) {
+                    throw new Error('Invalid stats response');
+                }
+
+                keys.forEach((k) => {
+                    renderPackageSocialProof(k, result.stats[k] || { sold: 0, rating: 0, reviewCount: 0 });
+                });
+            } catch (err) {
+                console.error('[SynthAI Stats]', err);
+                keys.forEach((k) => renderPackageSocialProof(k, { sold: 0, rating: 0, reviewCount: 0 }));
+            }
+        }
+
         durationBtns.forEach((btn) => {
             btn.addEventListener('click', () => {
                 setDuration(btn.getAttribute('data-duration'));
             });
         });
 
+        const plusCapBtns = document.querySelectorAll('[data-plus-package]');
+        const plusBadgeEl = document.getElementById('badge-plus-lega');
+        const plusStorageText = document.getElementById('plus-storage-text');
+        const plusOrderBtn = document.getElementById('btn-plus-lega');
+        plusCapBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const pkgKey = btn.getAttribute('data-plus-package');
+                if (!PACKAGES[pkgKey]) return;
+                selectedPlusCatalogKey = pkgKey;
+                const isTwoUser = pkgKey === 'plus-lega-2';
+
+                plusCapBtns.forEach((b) => b.classList.toggle('active', b === btn));
+                if (plusBadgeEl) {
+                    plusBadgeEl.innerHTML = 'PROMO &bull; Semi-Private (' + (isTwoUser ? 'Maks. 2 User' : 'Maks. 3 User') + ')';
+                }
+                if (plusStorageText) {
+                    const maxLabel = isTwoUser ? 'maks. 2 user/grup' : 'maks. 3 user/grup';
+                    plusStorageText.innerHTML = 'Penyimpanan <strong>400 GB Cloud Bersama</strong> (' + maxLabel + ')';
+                }
+                if (plusOrderBtn) {
+                    plusOrderBtn.setAttribute('data-order-package', pkgKey);
+                }
+                setDuration(currentDuration);
+            });
+        });
+
+        const proCapBtns = document.querySelectorAll('[data-pro-package]');
+        const proBadgeEl = document.getElementById('badge-pro-lega');
+        const proStorageText = document.getElementById('pro-storage-text');
+        const proOrderBtn = document.getElementById('btn-pro-lega');
+        proCapBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const pkgKey = btn.getAttribute('data-pro-package');
+                if (!PACKAGES[pkgKey]) return;
+                selectedProCatalogKey = pkgKey;
+                const isTwoUser = pkgKey === 'pro-lega-2';
+
+                proCapBtns.forEach((b) => b.classList.toggle('active', b === btn));
+                if (proBadgeEl) {
+                    proBadgeEl.innerHTML = '&#9733; TERLARIS &bull; Paling Populer (' + (isTwoUser ? 'Maks. 2 User' : 'Maks. 3 User') + ')';
+                }
+                if (proStorageText) {
+                    const maxLabel = isTwoUser ? 'maks. 2 user/grup' : 'maks. 3 user/grup';
+                    proStorageText.innerHTML = 'Penyimpanan <strong>5 TB Cloud Bersama</strong> (' + maxLabel + ')';
+                }
+                if (proOrderBtn) {
+                    proOrderBtn.setAttribute('data-order-package', pkgKey);
+                }
+                setDuration(currentDuration);
+            });
+        });
+
         setDuration('1');
+        loadPackageStatsFromAPI();
     }
 
     /**
@@ -125,17 +237,188 @@ window.SynthAI = window.SynthAI || {};
         const closeModalBtn = document.getElementById('closeModalBtn');
         const modalPackage = document.getElementById('modalPackage');
         const modalDurationBtns = document.querySelectorAll('.modal-duration-btn');
+        const packageCardBtns = document.querySelectorAll('.package-card-btn');
+        const plusCapacityGroup = document.getElementById('plusCapacityGroup');
+        const plusSubBtns = document.querySelectorAll('[data-plus-sub]');
+        const proCapacityGroup = document.getElementById('proCapacityGroup');
+        const proSubBtns = document.querySelectorAll('[data-pro-sub]');
         const orderTypeBtns = document.querySelectorAll('.order-type-btn');
         const renewalNote = document.getElementById('renewalNote');
         const emailReqCheckText = document.getElementById('emailReqCheckText');
-        const paymentMethodBtns = document.querySelectorAll('.payment-method-btn');
+        const paymentMethodGroup = document.getElementById('paymentMethodGroup');
         const mandiriDurationNote = document.getElementById('mandiriDurationNote');
         const formError = document.getElementById('formError');
         const payGatewayBtn = document.getElementById('payGatewayBtn');
         const paymentResultBox = document.getElementById('paymentResultBox');
         const openGatewayLinkBtn = document.getElementById('openGatewayLinkBtn');
+        const voucherInput = document.getElementById('voucherInput');
+        const applyVoucherBtn = document.getElementById('applyVoucherBtn');
+        const voucherFeedback = document.getElementById('voucherFeedback');
+        const usePromoVoucherBtn = document.getElementById('usePromoVoucherBtn');
 
         if (!orderModal || !orderFormEl || !modalPackage) return null;
+
+        function getEnabledPaymentMethods() {
+            return (PAYMENT_METHODS || []).filter((m) => m && (ENABLED_PAYMENTS ? Boolean(ENABLED_PAYMENTS[m.id]) : m.enabled !== false));
+        }
+
+        function getPaymentMethodLabel(methodId) {
+            const found = (PAYMENT_METHODS || []).find((m) => m && m.id === methodId);
+            return found ? (found.fullName || found.name || methodId) : methodId;
+        }
+
+        function renderPaymentMethodsUI() {
+            const enabled = getEnabledPaymentMethods();
+            if (enabled.length > 0 && !enabled.some((m) => m.id === selectedPaymentMethod)) {
+                selectedPaymentMethod = enabled[0].id;
+            }
+
+            if (paymentMethodGroup) {
+                paymentMethodGroup.innerHTML = enabled.map((m) => {
+                    const isActive = m.id === selectedPaymentMethod ? ' active' : '';
+                    const logoHtml = m.icon
+                        ? '<img class="payment-logo" src="' + escapeHtml(m.icon) + '" alt="' + escapeHtml(m.name) + '" loading="lazy">'
+                        : '<span>' + escapeHtml(m.name) + '</span>';
+                    const catText = m.category || m.name;
+                    return (
+                        '<button type="button" class="payment-method-btn' + isActive + '" data-payment="' + escapeHtml(m.id) + '" title="' + escapeHtml(m.fullName || m.name) + '">' +
+                            '<span class="pay-btn-content">' +
+                                logoHtml +
+                                '<span class="pay-btn-cat">' + escapeHtml(catText) + '</span>' +
+                            '</span>' +
+                            '<span class="pay-btn-radio" aria-hidden="true"></span>' +
+                        '</button>'
+                    );
+                }).join('');
+
+                paymentMethodGroup.querySelectorAll('.payment-method-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        selectedPaymentMethod = btn.getAttribute('data-payment') || (enabled[0] ? enabled[0].id : 'QRIS');
+                        paymentMethodGroup.querySelectorAll('.payment-method-btn').forEach((b) => {
+                            b.classList.toggle('active', b === btn);
+                        });
+                        updateModalSummary();
+                    });
+                });
+            }
+
+            const stripBadges = document.getElementById('paymentStripBadges');
+            if (stripBadges) {
+                stripBadges.innerHTML = enabled.map((m) => {
+                    const contentHtml = m.icon
+                        ? '<img class="payment-logo" src="' + escapeHtml(m.icon) + '" alt="' + escapeHtml(m.stripName || m.name) + '" loading="lazy">'
+                        : '<span>' + escapeHtml(m.stripName || m.name) + '</span>';
+                    return (
+                        '<span class="payment-pill" title="' + escapeHtml(m.fullName || m.name) + '">' +
+                            contentHtml +
+                        '</span>'
+                    );
+                }).join('');
+            }
+
+            const footerMethods = document.getElementById('footerPaymentMethods');
+            if (footerMethods) {
+                footerMethods.textContent = enabled.map((m) => m.stripName || m.name).join(', ');
+            }
+        }
+
+        function getTodayJakartaISO() {
+            try {
+                const parts = new Intl.DateTimeFormat('en-US', {
+                    timeZone: 'Asia/Jakarta',
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit'
+                }).formatToParts(new Date());
+                const year = parts.find((p) => p.type === 'year').value;
+                const month = parts.find((p) => p.type === 'month').value;
+                const day = parts.find((p) => p.type === 'day').value;
+                return year + '-' + month + '-' + day;
+            } catch (err) {
+                return new Date().toISOString().slice(0, 10);
+            }
+        }
+
+        function evaluateVoucher(rawCode, baseTotal) {
+            const code = String(rawCode || '').trim().toUpperCase();
+            if (!code) {
+                return { valid: false, code: '', discount: 0, finalTotal: baseTotal, message: '' };
+            }
+
+            const voucher = VOUCHERS && VOUCHERS[code];
+            if (!voucher) {
+                return { valid: false, code: '', discount: 0, finalTotal: baseTotal, message: 'Kode voucher tidak ditemukan.' };
+            }
+
+            const today = getTodayJakartaISO();
+            if ((voucher.validFrom && today < voucher.validFrom) || (voucher.validUntil && today > voucher.validUntil)) {
+                return { valid: false, code: '', discount: 0, finalTotal: baseTotal, message: 'Kode voucher sudah tidak berlaku.' };
+            }
+
+            let discount = 0;
+            if (voucher.type === 'percent') {
+                discount = Math.round(baseTotal * (voucher.value / 100));
+                if (voucher.maxDiscount) {
+                    discount = Math.min(discount, voucher.maxDiscount);
+                }
+            } else if (voucher.type === 'fixed') {
+                discount = Math.min(baseTotal, voucher.value);
+            }
+
+            const finalTotal = Math.max(0, baseTotal - discount);
+            return {
+                valid: true,
+                code,
+                discount,
+                finalTotal,
+                message: voucher.label + ' aktif! Hemat ' + formatRupiah(discount) + '.'
+            };
+        }
+
+        function setVoucherFeedback(text, state) {
+            if (!voucherFeedback) return;
+            voucherFeedback.textContent = text || '';
+            voucherFeedback.className = 'voucher-feedback' + (state ? ' ' + state : '');
+        }
+
+        function syncVoucherUI() {
+            if (applyVoucherBtn) {
+                applyVoucherBtn.textContent = appliedVoucherCode ? 'Hapus' : 'Pakai';
+            }
+            document.querySelectorAll('.voucher-quick-btn').forEach((btn) => {
+                const code = String(btn.getAttribute('data-quick-voucher') || '').toUpperCase();
+                btn.classList.toggle('applied', Boolean(appliedVoucherCode && appliedVoucherCode === code));
+            });
+        }
+
+        function applyVoucherCode(rawCode, silent) {
+            const pkg = PACKAGES[modalPackage.value] || PACKAGES['plus-lega'];
+            const effectiveDuration = pkg.onlyOneMonth ? '1' : modalDuration;
+            const baseTotal = pkg.prices[effectiveDuration] || pkg.prices['1'];
+            const code = String(rawCode || '').trim().toUpperCase();
+
+            if (!code) {
+                appliedVoucherCode = '';
+                if (voucherInput) voucherInput.value = '';
+                setVoucherFeedback('', '');
+                syncVoucherUI();
+                updateModalSummary();
+                return;
+            }
+
+            const res = evaluateVoucher(code, baseTotal);
+            if (res.valid) {
+                appliedVoucherCode = res.code;
+                if (voucherInput) voucherInput.value = res.code;
+                setVoucherFeedback(res.message, 'valid');
+                if (!silent) showToast('Voucher ' + res.code + ' berhasil dipasang!');
+            } else {
+                appliedVoucherCode = '';
+                setVoucherFeedback(res.message, 'invalid');
+            }
+            syncVoucherUI();
+            updateModalSummary();
+        }
 
         function setOrderType(type) {
             selectedOrderType = type === 'perpanjangan' ? 'perpanjangan' : 'baru';
@@ -179,12 +462,14 @@ window.SynthAI = window.SynthAI || {};
             const pkg = PACKAGES[modalPackage.value] || PACKAGES['plus-lega'];
             const effectiveDuration = pkg.onlyOneMonth ? '1' : modalDuration;
             const durText = DURATION_LABELS[effectiveDuration] || '1 Bulan';
-            const priceText = formatRupiah(pkg.prices[effectiveDuration] || pkg.prices['1']);
+            const baseTotal = pkg.prices[effectiveDuration] || pkg.prices['1'];
+            const voucherRes = evaluateVoucher(appliedVoucherCode, baseTotal);
+            const priceText = formatRupiah(voucherRes.finalTotal);
 
             const name = nameVal || (isPreview ? '[Nama Anda]' : '');
             const email = emailVal || (isPreview ? '[emailanda@gmail.com]' : '');
             const orderTypeLabel = ORDER_TYPE_LABELS[selectedOrderType] || 'Langganan Baru';
-            const payLabel = PAYMENT_METHOD_LABELS[selectedPaymentMethod] || selectedPaymentMethod;
+            const payLabel = getPaymentMethodLabel(selectedPaymentMethod);
 
             const isRenewal = selectedOrderType === 'perpanjangan';
             const isPaid = !isPreview && currentPaymentStatus === 'PAID';
@@ -211,7 +496,12 @@ window.SynthAI = window.SynthAI || {};
                 '*Jenis Pesanan:* ' + orderTypeLabel,
                 '*Nama:* ' + name,
                 '*Paket:* ' + pkg.name,
-                '*Durasi:* ' + durText,
+                '*Durasi:* ' + durText
+            );
+            if (voucherRes.valid) {
+                lines.push('*Kode Voucher:* ' + voucherRes.code + ' (- ' + formatRupiah(voucherRes.discount) + ')');
+            }
+            lines.push(
                 '*Total Harga:* ' + priceText,
                 '*Metode Pembayaran:* ' + payLabel,
                 '*Email Gmail:* ' + email
@@ -255,21 +545,83 @@ window.SynthAI = window.SynthAI || {};
             lastGeneratedInvoiceId = '';
         }
 
+        function syncPackageCardsUI() {
+            const currentKey = modalPackage.value || 'plus-lega';
+            const isPlusLega = currentKey === 'plus-lega' || currentKey === 'plus-lega-2';
+            const isPro = currentKey === 'pro-lega' || currentKey === 'pro-lega-2';
+            const activeChoice = isPro ? 'pro' : (isPlusLega ? 'plus' : currentKey);
+
+            packageCardBtns.forEach((btn) => {
+                btn.classList.toggle('active', btn.getAttribute('data-pkg-choice') === activeChoice);
+            });
+
+            if (plusCapacityGroup) {
+                plusCapacityGroup.classList.toggle('show', isPlusLega);
+            }
+            if (proCapacityGroup) {
+                proCapacityGroup.classList.toggle('show', isPro);
+            }
+
+            plusSubBtns.forEach((btn) => {
+                btn.classList.toggle('active', btn.getAttribute('data-plus-sub') === currentKey);
+            });
+            proSubBtns.forEach((btn) => {
+                btn.classList.toggle('active', btn.getAttribute('data-pro-sub') === currentKey);
+            });
+
+            const dur = modalDuration || '1';
+            const badgePlusLegaEl = document.getElementById('modal-badge-plus-lega');
+            const pricePlusLegaEl = document.getElementById('modal-price-plus-lega');
+            const pricePlus3El = document.getElementById('modal-price-plus-3');
+            const pricePlus2El = document.getElementById('modal-price-plus-2');
+            const pricePlusMandiriEl = document.getElementById('modal-price-plus-mandiri');
+            const priceProEl = document.getElementById('modal-price-pro');
+            const pricePro3El = document.getElementById('modal-price-pro-3');
+            const pricePro2El = document.getElementById('modal-price-pro-2');
+
+            const activePlusKey = isPlusLega ? currentKey : selectedPlusCatalogKey;
+            if (badgePlusLegaEl) {
+                badgePlusLegaEl.textContent = activePlusKey === 'plus-lega-2' ? 'Maks. 2 User' : 'Maks. 3 User';
+            }
+            if (pricePlus3El) pricePlus3El.textContent = formatRupiah(PACKAGES['plus-lega'].prices[dur]);
+            if (pricePlus2El) pricePlus2El.textContent = formatRupiah(PACKAGES['plus-lega-2'].prices[dur]);
+            if (pricePlusLegaEl) pricePlusLegaEl.textContent = formatRupiah(PACKAGES[activePlusKey].prices[dur]);
+            if (pricePlusMandiriEl) pricePlusMandiriEl.textContent = formatRupiah(PACKAGES['plus-mandiri'].prices['1']);
+            if (pricePro3El) pricePro3El.textContent = formatRupiah(PACKAGES['pro-lega'].prices[dur]);
+            if (pricePro2El) pricePro2El.textContent = formatRupiah(PACKAGES['pro-lega-2'].prices[dur]);
+            if (priceProEl) {
+                const activeProPkg = isPro ? PACKAGES[currentKey] : PACKAGES[selectedProCatalogKey];
+                priceProEl.textContent = formatRupiah(activeProPkg.prices[dur]);
+            }
+        }
+
         function updateModalSummary() {
             syncModalDurationRules();
+            syncPackageCardsUI();
             const pkg = PACKAGES[modalPackage.value];
             if (!pkg) return;
 
             const effectiveDuration = pkg.onlyOneMonth ? '1' : modalDuration;
-            const total = pkg.prices[effectiveDuration];
+            const baseTotal = pkg.prices[effectiveDuration];
+            const voucherRes = evaluateVoucher(appliedVoucherCode, baseTotal);
+            const finalTotal = voucherRes.finalTotal;
             const months = parseInt(effectiveDuration, 10);
-            const perMonth = Math.round(total / months);
+            const perMonth = Math.round(finalTotal / months);
 
-            document.getElementById('modalTotalPrice').textContent = formatRupiah(total);
-            document.getElementById('modalSavingBadge').textContent =
-                pkg.savings[effectiveDuration] || 'Harga normal bulanan';
+            const origPriceEl = document.getElementById('modalOriginalPrice');
+            if (origPriceEl) {
+                origPriceEl.textContent = voucherRes.valid ? formatRupiah(baseTotal) : '';
+            }
+
+            document.getElementById('modalTotalPrice').textContent = formatRupiah(finalTotal);
+            document.getElementById('modalSavingBadge').textContent = voucherRes.valid
+                ? ('Voucher ' + voucherRes.code + ' (- ' + formatRupiah(voucherRes.discount) + ')')
+                : (pkg.savings[effectiveDuration] || 'Harga normal bulanan');
             document.getElementById('modalPerMonth').textContent =
                 months > 1 ? '≈ ' + formatRupiah(perMonth) + ' / bulan' : '';
+            if (voucherRes.valid) {
+                setVoucherFeedback(voucherRes.message, 'valid');
+            }
             const previewEl = document.getElementById('messagePreview');
             if (previewEl) previewEl.textContent = composeMessage(true);
         }
@@ -286,7 +638,18 @@ window.SynthAI = window.SynthAI || {};
             if (emailCheckEl) emailCheckEl.checked = false;
             formError.classList.remove('show');
             resetOrderPaymentView();
-            updateModalSummary();
+
+            if (pendingPromoVoucher) {
+                const promoCode = pendingPromoVoucher;
+                pendingPromoVoucher = '';
+                applyVoucherCode(promoCode, true);
+            } else {
+                appliedVoucherCode = '';
+                if (voucherInput) voucherInput.value = '';
+                setVoucherFeedback('', '');
+                syncVoucherUI();
+                updateModalSummary();
+            }
 
             orderModal.classList.add('open');
             document.body.style.overflow = 'hidden';
@@ -374,7 +737,7 @@ window.SynthAI = window.SynthAI || {};
         }
 
         async function checkPaymentStatusOnce(orderId) {
-            const gatewayUrl = (typeof PAYMENT_GATEWAY_API_URL === 'string') ? PAYMENT_GATEWAY_API_URL.trim() : '';
+            const gatewayUrl = (typeof API_URL === 'string') ? API_URL.trim() : '';
             if (!orderId || !gatewayUrl || isPollingStatus) return;
 
             isPollingStatus = true;
@@ -410,7 +773,7 @@ window.SynthAI = window.SynthAI || {};
 
         function startPaymentStatusPolling(orderId) {
             stopPaymentStatusPolling();
-            const gatewayUrl = (typeof PAYMENT_GATEWAY_API_URL === 'string') ? PAYMENT_GATEWAY_API_URL.trim() : '';
+            const gatewayUrl = (typeof API_URL === 'string') ? API_URL.trim() : '';
             if (!orderId || !gatewayUrl) return;
             statusPollTimer = setInterval(() => {
                 checkPaymentStatusOnce(orderId);
@@ -423,7 +786,7 @@ window.SynthAI = window.SynthAI || {};
             document.getElementById('invPackage').textContent = pkgName + ' (' + durText + ')';
             document.getElementById('invEmail').textContent = emailVal;
             document.getElementById('invMethod').textContent =
-                PAYMENT_METHOD_LABELS[selectedPaymentMethod] || selectedPaymentMethod;
+                getPaymentMethodLabel(selectedPaymentMethod);
             document.getElementById('invTotal').textContent = formatRupiah(totalNum);
 
             applyPaymentStatusUI('PENDING');
@@ -471,11 +834,97 @@ window.SynthAI = window.SynthAI || {};
             });
         });
 
-        paymentMethodBtns.forEach((btn) => {
+        renderPaymentMethodsUI();
+
+        if (usePromoVoucherBtn) {
+            usePromoVoucherBtn.addEventListener('click', () => {
+                pendingPromoVoucher = 'DESEMBER';
+                showToast('Kode voucher DESEMBER siap dipakai saat checkout!');
+            });
+        }
+
+        if (applyVoucherBtn && voucherInput) {
+            applyVoucherBtn.addEventListener('click', () => {
+                const typed = voucherInput.value.trim().toUpperCase();
+                if (appliedVoucherCode && typed === appliedVoucherCode) {
+                    applyVoucherCode('', true);
+                    showToast('Voucher dihapus.');
+                    return;
+                }
+                applyVoucherCode(voucherInput.value, false);
+            });
+            voucherInput.addEventListener('input', () => {
+                const typed = voucherInput.value.trim().toUpperCase();
+                if (!typed) {
+                    appliedVoucherCode = '';
+                    setVoucherFeedback('', '');
+                    syncVoucherUI();
+                    updateModalSummary();
+                    return;
+                }
+                if (VOUCHERS && VOUCHERS[typed]) {
+                    applyVoucherCode(typed, true);
+                } else if (appliedVoucherCode && typed !== appliedVoucherCode) {
+                    appliedVoucherCode = '';
+                    setVoucherFeedback('', '');
+                    syncVoucherUI();
+                    updateModalSummary();
+                }
+            });
+            voucherInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyVoucherCode(voucherInput.value, false);
+                }
+            });
+        }
+
+        document.querySelectorAll('.voucher-quick-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
-                selectedPaymentMethod = btn.getAttribute('data-payment') || 'QRIS';
-                paymentMethodBtns.forEach((b) => b.classList.toggle('active', b === btn));
+                const code = String(btn.getAttribute('data-quick-voucher') || '').toUpperCase();
+                if (!code) return;
+                if (appliedVoucherCode === code) {
+                    applyVoucherCode('', true);
+                    showToast('Voucher dihapus.');
+                } else {
+                    applyVoucherCode(code, false);
+                }
+            });
+        });
+
+        packageCardBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const choice = btn.getAttribute('data-pkg-choice');
+                if (choice === 'plus') {
+                    const isAlreadyPlus = modalPackage.value === 'plus-lega' || modalPackage.value === 'plus-lega-2';
+                    modalPackage.value = isAlreadyPlus ? modalPackage.value : selectedPlusCatalogKey;
+                } else if (choice === 'pro') {
+                    const isAlreadyPro = modalPackage.value === 'pro-lega' || modalPackage.value === 'pro-lega-2';
+                    modalPackage.value = isAlreadyPro ? modalPackage.value : selectedProCatalogKey;
+                } else if (PACKAGES[choice]) {
+                    modalPackage.value = choice;
+                }
                 updateModalSummary();
+            });
+        });
+
+        plusSubBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const subKey = btn.getAttribute('data-plus-sub');
+                if (PACKAGES[subKey]) {
+                    modalPackage.value = subKey;
+                    updateModalSummary();
+                }
+            });
+        });
+
+        proSubBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const subKey = btn.getAttribute('data-pro-sub');
+                if (PACKAGES[subKey]) {
+                    modalPackage.value = subKey;
+                    updateModalSummary();
+                }
             });
         });
 
@@ -492,6 +941,9 @@ window.SynthAI = window.SynthAI || {};
 
         orderFormEl.addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!appliedVoucherCode && voucherInput && voucherInput.value.trim()) {
+                applyVoucherCode(voucherInput.value, true);
+            }
             if (!validateForm()) return;
 
             const nameVal = document.getElementById('buyerName').value.trim();
@@ -501,9 +953,11 @@ window.SynthAI = window.SynthAI || {};
             const pkg = PACKAGES[pkgKey] || PACKAGES['plus-lega'];
             const effectiveDuration = pkg.onlyOneMonth ? '1' : modalDuration;
             const durText = DURATION_LABELS[effectiveDuration] || '1 Bulan';
-            const totalNum = pkg.prices[effectiveDuration] || pkg.prices['1'];
+            const baseTotal = pkg.prices[effectiveDuration] || pkg.prices['1'];
+            const voucherRes = evaluateVoucher(appliedVoucherCode, baseTotal);
+            const totalNum = voucherRes.finalTotal;
             const localOrderId = 'SYN-' + Date.now().toString().slice(-6);
-            const gatewayUrl = (typeof PAYMENT_GATEWAY_API_URL === 'string') ? PAYMENT_GATEWAY_API_URL.trim() : '';
+            const gatewayUrl = (typeof API_URL === 'string') ? API_URL.trim() : '';
 
             // Jika URL Backend Payment Gateway belum diisi, tampilkan invoice + fallback WhatsApp
             if (!gatewayUrl) {
@@ -529,6 +983,7 @@ window.SynthAI = window.SynthAI || {};
                         paket: pkg.name,
                         durasi: durText,
                         total: totalNum,
+                        voucher_code: voucherRes.valid ? voucherRes.code : '',
                         metode_pembayaran: selectedPaymentMethod,
                         catatan: noteVal
                     })
@@ -557,10 +1012,22 @@ window.SynthAI = window.SynthAI || {};
             }
         });
 
-        document.getElementById('orderWaBtn').addEventListener('click', () => {
-            const msg = validateForm();
-            if (msg) openWhatsApp(ADMIN_WA, msg);
-        });
+        const consultWaBtn = document.getElementById('consultWaBtn');
+        if (consultWaBtn) {
+            consultWaBtn.addEventListener('click', () => {
+                const pkg = PACKAGES[modalPackage.value] || PACKAGES['plus-lega'];
+                const effectiveDuration = pkg.onlyOneMonth ? '1' : modalDuration;
+                const durText = DURATION_LABELS[effectiveDuration] || '1 Bulan';
+                const orderTypeLabel = ORDER_TYPE_LABELS[selectedOrderType] || 'Langganan Baru';
+                const msg =
+                    'Halo Admin SynthAI Digital, saya ingin konsultasi mengenai:\n\n' +
+                    '*Jenis:* ' + orderTypeLabel + '\n' +
+                    '*Paket:* ' + pkg.name + '\n' +
+                    '*Durasi:* ' + durText + '\n\n' +
+                    'Boleh dibantu infonya ya Admin. Terima kasih!';
+                openWhatsApp(ADMIN_WA, msg);
+            });
+        }
 
         document.getElementById('confirmPaidWaBtn').addEventListener('click', () => {
             openWhatsApp(ADMIN_WA, composeMessage(false));
@@ -574,7 +1041,7 @@ window.SynthAI = window.SynthAI || {};
                     return;
                 }
 
-                const gatewayUrl = (typeof PAYMENT_GATEWAY_API_URL === 'string') ? PAYMENT_GATEWAY_API_URL.trim() : '';
+                const gatewayUrl = (typeof API_URL === 'string') ? API_URL.trim() : '';
                 const emailVal = document.getElementById('buyerEmail').value.trim();
 
                 if (lastGeneratedInvoiceId && gatewayUrl) {

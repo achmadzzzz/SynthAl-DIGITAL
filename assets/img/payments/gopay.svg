@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 28" width="82" height="28" role="img" aria-label="GoPay">
+  <rect width="82" height="28" rx="6" fill="#00AED6"/>
+  <circle cx="14" cy="14" r="5.5" fill="#FFFFFF"/>
+  <circle cx="14" cy="14" r="2.2" fill="#00AED6"/>
+  <text x="49" y="18.2" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">gopay</text>
+</svg>

@@ -5,7 +5,7 @@ window.SynthAI = window.SynthAI || {};
 
 (function (ns) {
     const { CONFIG, utils } = ns;
-    const { TESTIMONIAL_API_URL } = CONFIG;
+    const { API_URL } = CONFIG;
     const { showToast, escapeHtml, formatTanggalID, getInitials, renderStars } = utils;
 
     let selectedRating = 5;
@@ -104,7 +104,7 @@ window.SynthAI = window.SynthAI || {};
         const container = document.getElementById('testimonialsContainer');
         if (!container) return;
 
-        const apiUrl = (typeof TESTIMONIAL_API_URL === 'string') ? TESTIMONIAL_API_URL.trim() : '';
+        const apiUrl = (typeof API_URL === 'string') ? API_URL.trim() : '';
         if (!apiUrl) {
             renderEmpty(container);
             return;
@@ -292,7 +292,7 @@ window.SynthAI = window.SynthAI || {};
 
                 try {
                     // Menggunakan text/plain agar bebas dari CORS OPTIONS preflight di Google Apps Script
-                    const response = await fetch(TESTIMONIAL_API_URL, {
+                    const response = await fetch(API_URL, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify(payload)

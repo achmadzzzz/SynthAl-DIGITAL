@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 28" width="72" height="28" role="img" aria-label="BSI">
+  <rect width="72" height="28" rx="6" fill="#00A39D"/>
+  <polygon points="56,6 57.5,9.5 61,10 58,12 58.8,15.5 56,13.5 53.2,15.5 54,12 51,10 54.5,9.5" fill="#F8AD3C"/>
+  <text x="29" y="19" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="900" letter-spacing="0.6" fill="#FFFFFF">BSI</text>
+</svg>
