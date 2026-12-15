@@ -13,6 +13,7 @@ window.SynthAI = window.SynthAI || {};
         DURATION_LABELS,
         PACKAGES,
         ACTIVE_PACKAGE_KEYS,
+        ULTRA_PREORDER,
         VOUCHERS
     } = CONFIG;
     const { formatRupiah, showToast, openWhatsApp, renderStars, escapeHtml } = utils;
@@ -1081,9 +1082,237 @@ window.SynthAI = window.SynthAI || {};
         return { closeModal, isOpen: () => orderModal.classList.contains('open') };
     }
 
+    /**
+     * Modul Pre-Order Google AI Ultra (Antrean Grup Maks. 5 User)
+     */
+    function initUltraPreorder() {
+        const ultra = ULTRA_PREORDER || {
+            name: 'Google AI Ultra (Maks. 5 User)',
+            price: 449000,
+            duration: '1 Bulan',
+            maxUsers: 5,
+            minSlotsToStart: 4
+        };
+
+        const ultraPriceEl = document.getElementById('price-ai-ultra');
+        const ultraQueueStatusEl = document.getElementById('ultraQueueStatus');
+        const ultraPreorderBtn = document.getElementById('btn-ultra-preorder');
+
+        const preorderModal = document.getElementById('preorderModal');
+        const closePoModalBtn = document.getElementById('closePoModalBtn');
+        const poModalSubtitle = document.getElementById('poModalSubtitle');
+        const poModalQueueInfo = document.getElementById('poModalQueueInfo');
+        const preorderForm = document.getElementById('preorderForm');
+        const poSuccessBox = document.getElementById('poSuccessBox');
+        const poFormError = document.getElementById('poFormError');
+        const submitPoBtn = document.getElementById('submitPoBtn');
+        const poConsultWaBtn = document.getElementById('poConsultWaBtn');
+        const poConfirmWaBtn = document.getElementById('poConfirmWaBtn');
+        const closePoSuccessBtn = document.getElementById('closePoSuccessBtn');
+
+        let lastPoData = null;
+
+        if (ultraPriceEl) {
+            ultraPriceEl.textContent = formatRupiah(ultra.price);
+        }
+        if (poModalSubtitle) {
+            poModalSubtitle.textContent = formatRupiah(ultra.price) + ' / ' + ultra.duration + ' • Maks. ' + ultra.maxUsers + ' User / Grup';
+        }
+
+        function updateQueueUI(total, maxSlots, minStart) {
+            const count = Math.max(0, Number(total) || 0);
+            const max = Number(maxSlots) || ultra.maxUsers || 5;
+            const min = Number(minStart) || ultra.minSlotsToStart || 4;
+
+            let text = '';
+            if (count === 0) {
+                text = 'Antrean terbuka • Minimal ' + min + ' dari ' + max + ' slot untuk mulai';
+            } else if (count < min) {
+                text = 'Antrean saat ini: ' + count + ' / ' + max + ' slot terisi (butuh ' + (min - count) + ' lagi untuk aktif)';
+            } else if (count < max) {
+                text = 'Kuota hampir penuh: ' + count + ' / ' + max + ' slot terisi (siap diaktifkan!)';
+            } else {
+                text = 'Batch saat ini penuh (' + count + ' / ' + max + ' slot) • Masuk antrean batch berikutnya';
+            }
+
+            if (ultraQueueStatusEl) ultraQueueStatusEl.textContent = text;
+            if (poModalQueueInfo) poModalQueueInfo.textContent = text;
+        }
+
+        async function loadPreorderStats() {
+            const gatewayUrl = (typeof API_URL === 'string') ? API_URL.trim() : '';
+            if (!gatewayUrl) return;
+            try {
+                const res = await fetch(gatewayUrl + '?action=preorder_stats');
+                const json = await res.json();
+                if (json && json.status === 'success') {
+                    updateQueueUI(json.total_antrean, json.max_slots, json.min_start);
+                }
+            } catch (err) {
+                // Abaikan jika backend belum di-update
+            }
+        }
+
+        function openPoModal() {
+            if (!preorderModal) return;
+            if (preorderForm) {
+                preorderForm.reset();
+                preorderForm.style.display = 'block';
+            }
+            if (poSuccessBox) poSuccessBox.style.display = 'none';
+            if (poFormError) {
+                poFormError.textContent = '';
+                poFormError.classList.remove('show');
+            }
+            preorderModal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            loadPreorderStats();
+        }
+
+        function closePoModal() {
+            if (!preorderModal) return;
+            preorderModal.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        if (ultraPreorderBtn) {
+            ultraPreorderBtn.addEventListener('click', openPoModal);
+        }
+        if (closePoModalBtn) {
+            closePoModalBtn.addEventListener('click', closePoModal);
+        }
+        if (closePoSuccessBtn) {
+            closePoSuccessBtn.addEventListener('click', closePoModal);
+        }
+        if (preorderModal) {
+            preorderModal.addEventListener('click', (e) => {
+                if (e.target === preorderModal) closePoModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && preorderModal.classList.contains('open')) {
+                    closePoModal();
+                }
+            });
+        }
+
+        if (poConsultWaBtn) {
+            poConsultWaBtn.addEventListener('click', () => {
+                const msg =
+                    'Halo Admin SynthAI Digital, saya ingin bertanya mengenai *Pre-Order ' + ultra.name + '* (' +
+                    formatRupiah(ultra.price) + ' / ' + ultra.duration + '). Boleh dibantu infonya?';
+                openWhatsApp(ADMIN_WA, msg);
+            });
+        }
+
+        if (poConfirmWaBtn) {
+            poConfirmWaBtn.addEventListener('click', () => {
+                const d = lastPoData || {};
+                const msg =
+                    'Halo Admin SynthAI Digital, saya sudah mendaftar *Pre-Order ' + ultra.name + '*:\n\n' +
+                    '*ID PO:* ' + (d.poId || '-') + '\n' +
+                    '*Nama:* ' + (d.nama || '-') + '\n' +
+                    '*Email Gmail:* ' + (d.email || '-') + '\n' +
+                    '*WhatsApp:* ' + (d.whatsapp || '-') + '\n\n' +
+                    'Mohon infonya jika slot grup sudah siap aktif ya Admin. Terima kasih!';
+                openWhatsApp(ADMIN_WA, msg);
+            });
+        }
+
+        if (preorderForm) {
+            preorderForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (poFormError) {
+                    poFormError.textContent = '';
+                    poFormError.classList.remove('show');
+                }
+
+                const nama = document.getElementById('poName').value.trim();
+                const email = document.getElementById('poEmail').value.trim();
+                const whatsapp = document.getElementById('poWhatsapp').value.trim();
+                const catatan = document.getElementById('poNote').value.trim();
+
+                if (!nama || nama.length < 2) {
+                    if (poFormError) {
+                        poFormError.textContent = 'Mohon isi nama lengkap Anda.';
+                        poFormError.classList.add('show');
+                    }
+                    return;
+                }
+                if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    if (poFormError) {
+                        poFormError.textContent = 'Mohon masukkan alamat email Gmail yang valid.';
+                        poFormError.classList.add('show');
+                    }
+                    return;
+                }
+                if (!whatsapp || whatsapp.replace(/\D/g, '').length < 9) {
+                    if (poFormError) {
+                        poFormError.textContent = 'Mohon masukkan nomor WhatsApp aktif yang valid.';
+                        poFormError.classList.add('show');
+                    }
+                    return;
+                }
+
+                const gatewayUrl = (typeof API_URL === 'string') ? API_URL.trim() : '';
+                if (!gatewayUrl) {
+                    if (poFormError) {
+                        poFormError.textContent = 'Endpoint API belum dikonfigurasi.';
+                        poFormError.classList.add('show');
+                    }
+                    return;
+                }
+
+                submitPoBtn.disabled = true;
+                submitPoBtn.textContent = 'Mendaftarkan...';
+
+                try {
+                    const response = await fetch(gatewayUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'create_preorder',
+                            nama,
+                            email,
+                            whatsapp,
+                            paket: ultra.name,
+                            durasi: ultra.duration,
+                            harga: ultra.price,
+                            catatan
+                        })
+                    });
+
+                    const res = await response.json();
+                    if (!res || res.status !== 'success') {
+                        throw new Error((res && res.message) || 'Gagal menyimpan data Pre-Order.');
+                    }
+
+                    lastPoData = { poId: res.po_id, nama, email, whatsapp };
+                    document.getElementById('poResultId').textContent = res.po_id || '-';
+                    document.getElementById('poResultQueue').textContent = (res.total_antrean || 1) + ' / ' + ultra.maxUsers + ' slot';
+
+                    updateQueueUI(res.total_antrean, ultra.maxUsers, ultra.minSlotsToStart);
+                    preorderForm.style.display = 'none';
+                    if (poSuccessBox) poSuccessBox.style.display = 'block';
+                    showToast('Pre-Order berhasil dicatat!');
+                } catch (err) {
+                    if (poFormError) {
+                        poFormError.textContent = err.message || 'Terjadi kesalahan. Silakan coba lagi atau daftar via WhatsApp.';
+                        poFormError.classList.add('show');
+                    }
+                } finally {
+                    submitPoBtn.disabled = false;
+                    submitPoBtn.textContent = 'Daftar Antrean Pre-Order';
+                }
+            });
+        }
+
+        loadPreorderStats();
+    }
+
     ns.order = {
         init: function () {
             initCatalogDuration();
+            initUltraPreorder();
             return initOrderModal();
         }
     };

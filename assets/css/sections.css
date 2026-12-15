@@ -158,6 +158,94 @@
     border: 1px solid rgba(251, 113, 133, 0.35);
 }
 
+.card-ultra {
+    margin-top: 24px;
+    background: linear-gradient(135deg, rgba(30, 22, 56, 0.94) 0%, rgba(15, 23, 46, 0.96) 60%, rgba(42, 28, 14, 0.9) 100%);
+    border: 1.5px solid rgba(245, 158, 11, 0.48);
+    box-shadow: 0 14px 44px rgba(245, 158, 11, 0.12);
+}
+
+.card-ultra:hover:not(.card-dimmed) {
+    border-color: rgba(251, 191, 36, 0.72);
+}
+
+.card-ultra-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.card-ultra-main {
+    display: flex;
+    flex-direction: column;
+}
+
+.card-ultra-features .feature-list {
+    margin-bottom: 0;
+}
+
+.badge-ultra {
+    background: linear-gradient(90deg, #F59E0B, #A855F7);
+    color: #fff;
+    font-weight: 800;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.28);
+}
+
+.btn-ultra {
+    background: linear-gradient(90deg, #F59E0B, #D97706, #A855F7);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.28);
+}
+
+.btn-ultra:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+.ultra-meta-note {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #FCD34D;
+}
+
+.ultra-queue-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #FCD34D;
+    margin-bottom: 10px;
+}
+
+.ultra-queue-pill {
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.32);
+    color: #FDE68A;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.ultra-pill-inline {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    background: rgba(168, 85, 247, 0.2);
+    color: #E9D5FF;
+    border: 1px solid rgba(168, 85, 247, 0.45);
+    margin-left: 6px;
+    vertical-align: middle;
+}
+
 .card-title {
     font-size: 21px;
     font-weight: 800;
@@ -458,7 +546,7 @@
 
 table {
     width: 100%;
-    min-width: 640px;
+    min-width: 780px;
     border-collapse: collapse;
     text-align: left;
     font-size: 14px;
@@ -474,6 +562,10 @@ thead th {
 
 thead th.col-pro {
     color: var(--cyan);
+}
+
+thead th.col-ultra {
+    color: #FCD34D;
 }
 
 tbody td {

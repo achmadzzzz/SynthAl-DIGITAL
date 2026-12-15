@@ -62,6 +62,14 @@ window.SynthAI.CONFIG = {
 
     ACTIVE_PACKAGE_KEYS: ['plus-lega', 'pro-lega'],
 
+    ULTRA_PREORDER: {
+        name: 'Google AI Ultra (Maks. 5 User)',
+        price: 449000,
+        duration: '1 Bulan',
+        maxUsers: 5,
+        minSlotsToStart: 4
+    },
+
     PACKAGES: {
         'plus-lega': {
             name: 'Google AI Plus — Paket Lega (Maks. 3 User)',
