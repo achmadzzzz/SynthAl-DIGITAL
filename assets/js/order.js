@@ -182,14 +182,16 @@ window.SynthAI = window.SynthAI || {};
                 const pkgKey = btn.getAttribute('data-plus-package');
                 if (!PACKAGES[pkgKey]) return;
                 selectedPlusCatalogKey = pkgKey;
-                const capNum = pkgKey === 'plus-lega-4' ? '4' : (pkgKey === 'plus-lega-2' ? '2' : '3');
+                const capInfo = pkgKey === 'plus-lega-4'
+                    ? { tier: 'Hemat', num: '4' }
+                    : (pkgKey === 'plus-lega-2' ? { tier: 'Privat', num: '2' } : { tier: 'Lega', num: '3' });
 
                 plusCapBtns.forEach((b) => b.classList.toggle('active', b === btn));
                 if (plusBadgeEl) {
-                    plusBadgeEl.innerHTML = 'PROMO &bull; Semi-Private (Maks. ' + capNum + ' User)';
+                    plusBadgeEl.innerHTML = 'PROMO &bull; ' + capInfo.tier + ' (Grup ' + capInfo.num + ' Orang)';
                 }
                 if (plusStorageText) {
-                    plusStorageText.innerHTML = 'Penyimpanan <strong>400 GB Cloud Bersama</strong> (maks. ' + capNum + ' user/grup)';
+                    plusStorageText.innerHTML = 'Penyimpanan <strong>400 GB Cloud Bersama</strong> (grup ' + capInfo.num + ' orang)';
                 }
                 if (plusOrderBtn) {
                     plusOrderBtn.setAttribute('data-order-package', pkgKey);
@@ -207,14 +209,16 @@ window.SynthAI = window.SynthAI || {};
                 const pkgKey = btn.getAttribute('data-pro-package');
                 if (!PACKAGES[pkgKey]) return;
                 selectedProCatalogKey = pkgKey;
-                const capNum = pkgKey === 'pro-lega-4' ? '4' : (pkgKey === 'pro-lega-2' ? '2' : '3');
+                const capInfo = pkgKey === 'pro-lega-4'
+                    ? { tier: 'Hemat', num: '4' }
+                    : (pkgKey === 'pro-lega-2' ? { tier: 'Privat', num: '2' } : { tier: 'Lega', num: '3' });
 
                 proCapBtns.forEach((b) => b.classList.toggle('active', b === btn));
                 if (proBadgeEl) {
-                    proBadgeEl.innerHTML = '&#9733; TERLARIS &bull; Paling Populer (Maks. ' + capNum + ' User)';
+                    proBadgeEl.innerHTML = '&#9733; TERLARIS &bull; ' + capInfo.tier + ' (Grup ' + capInfo.num + ' Orang)';
                 }
                 if (proStorageText) {
-                    proStorageText.innerHTML = 'Penyimpanan <strong>5 TB Cloud Bersama</strong> (maks. ' + capNum + ' user/grup)';
+                    proStorageText.innerHTML = 'Penyimpanan <strong>5 TB Cloud Bersama</strong> (grup ' + capInfo.num + ' orang)';
                 }
                 if (proOrderBtn) {
                     proOrderBtn.setAttribute('data-order-package', pkgKey);
@@ -254,11 +258,23 @@ window.SynthAI = window.SynthAI || {};
         const applyVoucherBtn = document.getElementById('applyVoucherBtn');
         const voucherFeedback = document.getElementById('voucherFeedback');
         const usePromoVoucherBtn = document.getElementById('usePromoVoucherBtn');
+        const summaryPkgTitle = document.getElementById('summaryPkgTitle');
+        const summaryPkgMeta = document.getElementById('summaryPkgMeta');
+        const summaryPkgPrice = document.getElementById('summaryPkgPrice');
+        const togglePkgEditorBtn = document.getElementById('togglePkgEditorBtn');
+        const packageEditorPanel = document.getElementById('packageEditorPanel');
+        const toggleVoucherInputBtn = document.getElementById('toggleVoucherInputBtn');
+        const voucherManualBox = document.getElementById('voucherManualBox');
+        const toggleNoteInputBtn = document.getElementById('toggleNoteInputBtn');
+        const buyerNoteBox = document.getElementById('buyerNoteBox');
 
         if (!orderModal || !orderFormEl || !modalPackage) return null;
 
+        let activeVouchersMap = Object.assign({}, VOUCHERS || {});
+        let activeEnabledPayments = Object.assign({}, ENABLED_PAYMENTS || {});
+
         function getEnabledPaymentMethods() {
-            return (PAYMENT_METHODS || []).filter((m) => m && (ENABLED_PAYMENTS ? Boolean(ENABLED_PAYMENTS[m.id]) : m.enabled !== false));
+            return (PAYMENT_METHODS || []).filter((m) => m && (activeEnabledPayments ? Boolean(activeEnabledPayments[m.id]) : m.enabled !== false));
         }
 
         function getPaymentMethodLabel(methodId) {
@@ -344,14 +360,27 @@ window.SynthAI = window.SynthAI || {};
                 return { valid: false, code: '', discount: 0, finalTotal: baseTotal, message: '' };
             }
 
-            const voucher = VOUCHERS && VOUCHERS[code];
+            const voucher = activeVouchersMap && activeVouchersMap[code];
             if (!voucher) {
                 return { valid: false, code: '', discount: 0, finalTotal: baseTotal, message: 'Kode voucher tidak ditemukan.' };
+            }
+            if (voucher.enabled === false) {
+                return { valid: false, code: '', discount: 0, finalTotal: baseTotal, message: 'Kode voucher sedang tidak aktif.' };
             }
 
             const today = getTodayJakartaISO();
             if ((voucher.validFrom && today < voucher.validFrom) || (voucher.validUntil && today > voucher.validUntil)) {
                 return { valid: false, code: '', discount: 0, finalTotal: baseTotal, message: 'Kode voucher sudah tidak berlaku.' };
+            }
+
+            if (voucher.minOrder && baseTotal < Number(voucher.minOrder)) {
+                return {
+                    valid: false,
+                    code: '',
+                    discount: 0,
+                    finalTotal: baseTotal,
+                    message: 'Minimal transaksi ' + formatRupiah(voucher.minOrder) + ' untuk voucher ini.'
+                };
             }
 
             let discount = 0;
@@ -582,8 +611,9 @@ window.SynthAI = window.SynthAI || {};
 
             const activePlusKey = isPlusLega ? currentKey : selectedPlusCatalogKey;
             if (badgePlusLegaEl) {
-                const plusCapNum = activePlusKey === 'plus-lega-4' ? '4' : (activePlusKey === 'plus-lega-2' ? '2' : '3');
-                badgePlusLegaEl.textContent = 'Maks. ' + plusCapNum + ' User';
+                badgePlusLegaEl.textContent = activePlusKey === 'plus-lega-4'
+                    ? 'Hemat (4 Org)'
+                    : (activePlusKey === 'plus-lega-2' ? 'Privat (2 Org)' : 'Lega (3 Org)');
             }
             if (pricePlus4El) pricePlus4El.textContent = formatRupiah(PACKAGES['plus-lega-4'].prices[dur]);
             if (pricePlus3El) pricePlus3El.textContent = formatRupiah(PACKAGES['plus-lega'].prices[dur]);
@@ -607,10 +637,24 @@ window.SynthAI = window.SynthAI || {};
 
             const effectiveDuration = pkg.onlyOneMonth ? '1' : modalDuration;
             const baseTotal = pkg.prices[effectiveDuration];
-            const voucherRes = evaluateVoucher(appliedVoucherCode, baseTotal);
+            let voucherRes = evaluateVoucher(appliedVoucherCode, baseTotal);
+            if (appliedVoucherCode && !voucherRes.valid) {
+                appliedVoucherCode = '';
+                setVoucherFeedback(voucherRes.message, 'invalid');
+                syncVoucherUI();
+                voucherRes = { valid: false, code: '', discount: 0, finalTotal: baseTotal, message: '' };
+            }
             const finalTotal = voucherRes.finalTotal;
             const months = parseInt(effectiveDuration, 10);
             const perMonth = Math.round(finalTotal / months);
+
+            if (summaryPkgTitle) summaryPkgTitle.textContent = pkg.name;
+            if (summaryPkgMeta) {
+                const isProPkg = modalPackage.value.indexOf('pro') === 0;
+                const cloudInfo = isProPkg ? '5 TB Cloud' : '400 GB Cloud';
+                summaryPkgMeta.textContent = 'Durasi: ' + (DURATION_LABELS[effectiveDuration] || '1 Bulan') + ' • ' + cloudInfo;
+            }
+            if (summaryPkgPrice) summaryPkgPrice.textContent = formatRupiah(baseTotal);
 
             const origPriceEl = document.getElementById('modalOriginalPrice');
             if (origPriceEl) {
@@ -626,6 +670,7 @@ window.SynthAI = window.SynthAI || {};
             if (voucherRes.valid) {
                 setVoucherFeedback(voucherRes.message, 'valid');
             }
+            renderModalBestVoucherChip(baseTotal);
             const previewEl = document.getElementById('messagePreview');
             if (previewEl) previewEl.textContent = composeMessage(true);
         }
@@ -641,6 +686,10 @@ window.SynthAI = window.SynthAI || {};
             const emailCheckEl = document.getElementById('emailReqCheck');
             if (emailCheckEl) emailCheckEl.checked = false;
             formError.classList.remove('show');
+            if (packageEditorPanel) packageEditorPanel.classList.remove('open');
+            if (togglePkgEditorBtn) togglePkgEditorBtn.textContent = 'Ubah';
+            if (voucherManualBox) voucherManualBox.classList.remove('open');
+            if (buyerNoteBox) buyerNoteBox.classList.remove('open');
             resetOrderPaymentView();
 
             if (pendingPromoVoucher) {
@@ -838,14 +887,169 @@ window.SynthAI = window.SynthAI || {};
             });
         });
 
-        renderPaymentMethodsUI();
-
-        if (usePromoVoucherBtn) {
-            usePromoVoucherBtn.addEventListener('click', () => {
-                pendingPromoVoucher = 'DESEMBER';
-                showToast('Kode voucher DESEMBER siap dipakai saat checkout!');
+        function getActiveVouchers() {
+            const today = getTodayJakartaISO();
+            const list = [];
+            Object.keys(activeVouchersMap || {}).forEach((rawCode) => {
+                const v = activeVouchersMap[rawCode];
+                if (!v || v.enabled === false) return;
+                if ((v.validFrom && today < v.validFrom) || (v.validUntil && today > v.validUntil)) return;
+                list.push({ code: String(rawCode).toUpperCase(), config: v });
             });
+            return list;
         }
+
+        function formatVoucherShortBenefit(v) {
+            if (!v) return '';
+            if (v.type === 'percent') return '-' + v.value + '%';
+            if (v.type === 'fixed') return '-' + formatRupiah(v.value);
+            return '';
+        }
+
+        function formatVoucherDateId(iso) {
+            const p = String(iso || '').split('-');
+            if (p.length !== 3) return iso || '';
+            const bln = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            return Number(p[2]) + ' ' + (bln[Number(p[1]) - 1] || p[1]) + ' ' + p[0];
+        }
+
+        function isVoucherVisibleOnWeb(v) {
+            return v && (v.showOnWeb !== undefined ? Boolean(v.showOnWeb) : Boolean(v.showBanner || v.showQuickChip));
+        }
+
+        function getSortedVisibleVouchers(baseTotal) {
+            const candidates = getActiveVouchers()
+                .filter((item) => isVoucherVisibleOnWeb(item.config))
+                .map((item) => {
+                    const res = evaluateVoucher(item.code, baseTotal);
+                    return { item, res };
+                })
+                .filter((entry) => entry.res.valid && entry.res.discount > 0);
+
+            candidates.sort((a, b) => b.res.discount - a.res.discount);
+            return candidates;
+        }
+
+        function renderModalBestVoucherChip(baseTotal) {
+            const quickContainer = document.getElementById('voucherQuickChips');
+            if (!quickContainer) return;
+
+            const candidates = getSortedVisibleVouchers(baseTotal);
+            if (!candidates.length) {
+                quickContainer.innerHTML = '';
+                quickContainer.style.display = 'none';
+                return;
+            }
+
+            quickContainer.style.display = 'flex';
+            quickContainer.innerHTML = candidates.map((entry, idx) => {
+                const code = entry.item.code;
+                const savingText = formatRupiah(entry.res.discount);
+                const isBest = idx === 0 && candidates.length > 1;
+                const bestClass = isBest ? ' voucher-quick-best' : '';
+                const bestBadge = isBest ? ' <span class="voucher-best-tag">&#9733; TERBAIK</span>' : '';
+                return '<button type="button" class="voucher-quick-btn' + bestClass + '" data-quick-voucher="' + escapeHtml(code) + '">' +
+                    '&#127915; Pakai <strong>' + escapeHtml(code) + '</strong> (Hemat ' + escapeHtml(savingText) + ')' + bestBadge +
+                    '</button>';
+            }).join('');
+
+            quickContainer.querySelectorAll('.voucher-quick-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const code = String(btn.getAttribute('data-quick-voucher') || '').toUpperCase();
+                    if (!code) return;
+                    if (appliedVoucherCode === code) {
+                        applyVoucherCode('', true);
+                        showToast('Voucher dihapus.');
+                    } else {
+                        applyVoucherCode(code, false);
+                    }
+                });
+            });
+            syncVoucherUI();
+        }
+
+        function renderVouchersUI() {
+            const activeList = getActiveVouchers();
+            const bannerListEl = document.getElementById('voucherBannerList');
+
+            const bannerItems = activeList.filter((item) => isVoucherVisibleOnWeb(item.config));
+            if (bannerListEl) {
+                if (!bannerItems.length) {
+                    bannerListEl.innerHTML = '';
+                    bannerListEl.style.display = 'none';
+                } else {
+                    bannerListEl.style.display = 'flex';
+                    bannerListEl.innerHTML = bannerItems.map((item) => {
+                        const v = item.config;
+                        const shortTag = formatVoucherShortBenefit(v);
+                        const condParts = [];
+                        if (v.type === 'percent' && v.maxDiscount) {
+                            condParts.push('Maks. ' + formatRupiah(v.maxDiscount));
+                        }
+                        if (v.minOrder) {
+                            condParts.push('Min. ' + formatRupiah(v.minOrder));
+                        }
+                        if (v.validUntil) {
+                            condParts.push('s.d. ' + formatVoucherDateId(v.validUntil));
+                        }
+                        const subText = condParts.join(' • ') || (v.label || 'Klik untuk pakai saat checkout');
+
+                        return '<button type="button" class="voucher-ticket-pill" data-voucher-code="' + escapeHtml(item.code) + '" title="Klik untuk pakai kode ' + escapeHtml(item.code) + '">' +
+                            '<span class="voucher-ticket-top">' +
+                            '<span class="voucher-ticket-code">&#127915; ' + escapeHtml(item.code) + '</span>' +
+                            (shortTag ? '<span class="voucher-ticket-badge">' + escapeHtml(shortTag) + '</span>' : '') +
+                            '</span>' +
+                            '<span class="voucher-ticket-sub">' + escapeHtml(subText) + '</span>' +
+                            '</button>';
+                    }).join('');
+
+                    bannerListEl.querySelectorAll('.voucher-ticket-pill').forEach((btn) => {
+                        btn.addEventListener('click', () => {
+                            const code = String(btn.getAttribute('data-voucher-code') || '').trim().toUpperCase();
+                            if (!code) return;
+                            bannerListEl.querySelectorAll('.voucher-ticket-pill').forEach((b) => b.classList.toggle('active', b === btn));
+                            pendingPromoVoucher = code;
+                            showToast('Kode voucher ' + code + ' siap dipakai saat checkout!');
+                        });
+                    });
+                }
+            }
+
+            const currentPkg = PACKAGES[modalPackage.value] || PACKAGES['plus-lega'];
+            const currentDur = currentPkg.onlyOneMonth ? '1' : (modalDuration || '1');
+            const currentBaseTotal = (currentPkg.prices && currentPkg.prices[currentDur]) || 0;
+            renderModalBestVoucherChip(currentBaseTotal);
+
+            if (toggleVoucherInputBtn) {
+                toggleVoucherInputBtn.style.display = activeList.length ? '' : 'none';
+            }
+        }
+
+        async function loadVouchersFromAPI() {
+            const apiUrl = (typeof API_URL === 'string') ? API_URL.trim() : '';
+            if (!apiUrl) return;
+            try {
+                const fetchUrl = apiUrl + (apiUrl.includes('?') ? '&' : '?') + 'action=vouchers';
+                const res = await fetch(fetchUrl, { method: 'GET', cache: 'no-store' });
+                if (!res.ok) return;
+                const json = await res.json();
+                if (json && json.status === 'success' && json.vouchers && typeof json.vouchers === 'object') {
+                    activeVouchersMap = json.vouchers;
+                    if (json.enabledPayments && typeof json.enabledPayments === 'object') {
+                        activeEnabledPayments = Object.assign({}, ENABLED_PAYMENTS || {}, json.enabledPayments);
+                        renderPaymentMethodsUI();
+                    }
+                    renderVouchersUI();
+                    updateModalSummary();
+                }
+            } catch (err) {
+                console.error('[SynthAI Vouchers]', err);
+            }
+        }
+
+        renderPaymentMethodsUI();
+        renderVouchersUI();
+        loadVouchersFromAPI();
 
         if (applyVoucherBtn && voucherInput) {
             applyVoucherBtn.addEventListener('click', () => {
@@ -866,7 +1070,7 @@ window.SynthAI = window.SynthAI || {};
                     updateModalSummary();
                     return;
                 }
-                if (VOUCHERS && VOUCHERS[typed]) {
+                if (activeVouchersMap && activeVouchersMap[typed]) {
                     applyVoucherCode(typed, true);
                 } else if (appliedVoucherCode && typed !== appliedVoucherCode) {
                     appliedVoucherCode = '';
@@ -883,27 +1087,34 @@ window.SynthAI = window.SynthAI || {};
             });
         }
 
-        document.querySelectorAll('.voucher-quick-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const code = String(btn.getAttribute('data-quick-voucher') || '').toUpperCase();
-                if (!code) return;
-                if (appliedVoucherCode === code) {
-                    applyVoucherCode('', true);
-                    showToast('Voucher dihapus.');
-                } else {
-                    applyVoucherCode(code, false);
+        if (togglePkgEditorBtn && packageEditorPanel) {
+            togglePkgEditorBtn.addEventListener('click', () => {
+                const isOpen = packageEditorPanel.classList.toggle('open');
+                togglePkgEditorBtn.textContent = isOpen ? 'Selesai' : 'Ubah';
+            });
+        }
+        if (toggleVoucherInputBtn && voucherManualBox) {
+            toggleVoucherInputBtn.addEventListener('click', () => {
+                voucherManualBox.classList.toggle('open');
+                if (voucherManualBox.classList.contains('open') && voucherInput) {
+                    voucherInput.focus();
                 }
             });
-        });
+        }
+        if (toggleNoteInputBtn && buyerNoteBox) {
+            toggleNoteInputBtn.addEventListener('click', () => {
+                buyerNoteBox.classList.toggle('open');
+            });
+        }
 
         packageCardBtns.forEach((btn) => {
             btn.addEventListener('click', () => {
                 const choice = btn.getAttribute('data-pkg-choice');
                 if (choice === 'plus') {
-                    const isAlreadyPlus = modalPackage.value === 'plus-lega' || modalPackage.value === 'plus-lega-2';
+                    const isAlreadyPlus = modalPackage.value === 'plus-lega' || modalPackage.value === 'plus-lega-2' || modalPackage.value === 'plus-lega-4';
                     modalPackage.value = isAlreadyPlus ? modalPackage.value : selectedPlusCatalogKey;
                 } else if (choice === 'pro') {
-                    const isAlreadyPro = modalPackage.value === 'pro-lega' || modalPackage.value === 'pro-lega-2';
+                    const isAlreadyPro = modalPackage.value === 'pro-lega' || modalPackage.value === 'pro-lega-2' || modalPackage.value === 'pro-lega-4';
                     modalPackage.value = isAlreadyPro ? modalPackage.value : selectedProCatalogKey;
                 } else if (PACKAGES[choice]) {
                     modalPackage.value = choice;

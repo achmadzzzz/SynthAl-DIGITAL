@@ -72,19 +72,19 @@ window.SynthAI.CONFIG = {
 
     PACKAGES: {
         'plus-lega': {
-            name: 'Google AI Plus — Paket Lega (Maks. 3 User)',
+            name: 'Google AI Plus — Lega (Grup 3 Orang)',
             onlyOneMonth: false,
             prices: { '1': 55000, '3': 155000, '6': 299000, '12': 575000 },
             savings: { '1': '', '3': 'Hemat Rp 10.000', '6': 'Hemat Rp 31.000', '12': 'Hemat Rp 85.000' }
         },
         'plus-lega-4': {
-            name: 'Google AI Plus — Paket Lega (Maks. 4 User)',
+            name: 'Google AI Plus — Hemat (Grup 4 Orang)',
             onlyOneMonth: false,
             prices: { '1': 45000, '3': 125000, '6': 239000, '12': 459000 },
             savings: { '1': '', '3': 'Hemat Rp 10.000', '6': 'Hemat Rp 31.000', '12': 'Hemat Rp 81.000' }
         },
         'plus-lega-2': {
-            name: 'Google AI Plus — Paket Lega (Maks. 2 User)',
+            name: 'Google AI Plus — Privat (Grup 2 Orang)',
             onlyOneMonth: false,
             prices: { '1': 69000, '3': 195000, '6': 379000, '12': 599000 },
             savings: { '1': '', '3': 'Hemat Rp 12.000', '6': 'Hemat Rp 35.000', '12': 'Hemat Rp 229.000' }
@@ -96,39 +96,55 @@ window.SynthAI.CONFIG = {
             savings: { '1': 'Promo Khusus 1 Bulan' }
         },
         'pro-lega': {
-            name: 'Google AI Pro — Paket Lega (Maks. 3 User)',
+            name: 'Google AI Pro — Lega (Grup 3 Orang)',
             onlyOneMonth: false,
             prices: { '1': 135000, '3': 380000, '6': 749000, '12': 1459000 },
             savings: { '1': '', '3': 'Hemat Rp 25.000', '6': 'Hemat Rp 61.000', '12': 'Hemat Rp 161.000' }
         },
         'pro-lega-4': {
-            name: 'Google AI Pro — Paket Lega (Maks. 4 User)',
+            name: 'Google AI Pro — Hemat (Grup 4 Orang)',
             onlyOneMonth: false,
             prices: { '1': 109000, '3': 309000, '6': 599000, '12': 1149000 },
             savings: { '1': '', '3': 'Hemat Rp 18.000', '6': 'Hemat Rp 55.000', '12': 'Hemat Rp 159.000' }
         },
         'pro-lega-2': {
-            name: 'Google AI Pro — Paket Lega (Maks. 2 User)',
+            name: 'Google AI Pro — Privat (Grup 2 Orang)',
             onlyOneMonth: false,
             prices: { '1': 199000, '3': 575000, '6': 1129000, '12': 2199000 },
             savings: { '1': '', '3': 'Hemat Rp 22.000', '6': 'Hemat Rp 65.000', '12': 'Hemat Rp 189.000' }
         }
     },
 
+    /**
+     * Konfigurasi Voucher Diskon (Fallback jika API Sheet belum termuat)
+     * - enabled: true / false (matikan sementara tanpa menghapus kode)
+     * - showOnWeb: true -> tampil di banner promo & tombol cepat modal; false -> voucher rahasia (ketik manual)
+     * - type: 'percent' (persen) atau 'fixed' (potongan nominal Rp)
+     * - value: angka diskon (misal 10 untuk 10%, atau 15000 untuk Rp 15.000)
+     * - maxDiscount: batas maksimal potongan Rp (khusus type 'percent', 0 jika tanpa batas)
+     * - minOrder: minimal total belanja Rp (0 jika tanpa minimal)
+     * - validFrom / validUntil: tanggal berlaku format 'YYYY-MM-DD'
+     */
     VOUCHERS: {
         'DESEMBER': {
+            enabled: true,
+            showOnWeb: true,
             label: 'Promo Spesial Desember 2026',
             type: 'percent',
             value: 10,
             maxDiscount: 50000,
+            minOrder: 0,
             validFrom: '2026-12-01',
             validUntil: '2026-12-31'
         },
         'DESEMBER10': {
+            enabled: true,
+            showOnWeb: false,
             label: 'Promo Spesial Desember 2026',
             type: 'percent',
             value: 10,
             maxDiscount: 50000,
+            minOrder: 0,
             validFrom: '2026-12-01',
             validUntil: '2026-12-31'
         }

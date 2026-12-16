@@ -15,7 +15,26 @@ const DEFAULT_CONFIG = {
   fonnteToken: '',
   brandName: 'SynthAI Digital',
   defaultShopeeFeePercent: 0.5,
-  defaultShopeeFixedFee: 0
+  defaultShopeeFixedFee: 0,
+  enabledPayments: 'QRIS,DANA,SHOPEEPAY,BCA_VA',
+  enabledPaymentsMap: {
+    QRIS: true,
+    DANA: true,
+    SHOPEEPAY: true,
+    GOPAY: false,
+    OVO: false,
+    BCA_VA: true,
+    MANDIRI_VA: false,
+    BNI_VA: false,
+    BRI_VA: false,
+    PERMATA_VA: false,
+    CIMB_VA: false,
+    BSI_VA: false,
+    SEABANK_VA: false,
+    DANAMON_VA: false,
+    CREDIT_CARD: false,
+    GOOGLE_PAY: false
+  }
 };
 
 const DATA_HEADERS = [
@@ -23,16 +42,16 @@ const DATA_HEADERS = [
   'ModalDasar', 'PPNPercent', 'NominalPPN', 'TotalModalPlusPPN',
   'SlotKe', 'EmailPembeli', 'DurasiBulan', 'TglAktifUser',
   'TglBerakhirUser', 'NominalBayar', 'UpdatedAt',
-  'UsernameShopee', 'NoPesanan', 'PotonganShopeePercent',
-  'BiayaTetapShopeeRp', 'PotonganShopeeRp', 'DanaBersih',
-  'StatusGaransi', 'CatatanSlot', 'JumlahPerpanjang'
+  'UsernamePembeli', 'NoPesanan', 'PotonganAdminPercent',
+  'BiayaTetapAdminRp', 'TotalPotonganRp', 'DanaBersih',
+  'StatusGaransi', 'CatatanSlot', 'JumlahPerpanjang', 'Sumber'
 ];
 
 const TRX_HEADERS = [
   'TrxID', 'Tanggal', 'Tipe', 'GroupID', 'NamaPaket',
-  'SlotKe', 'EmailPembeli', 'UsernameShopee', 'NoPesanan',
+  'SlotKe', 'EmailPembeli', 'UsernamePembeli', 'NoPesanan',
   'DurasiBulan', 'TglMulai', 'TglBerakhir',
-  'OmzetKotor', 'PotonganShopeeRp', 'DanaBersih', 'Catatan'
+  'OmzetKotor', 'TotalPotonganRp', 'DanaBersih', 'Catatan'
 ];
 
 function getOrCreateSheet(name, headers) {
@@ -49,17 +68,28 @@ function getOrCreateSheet(name, headers) {
   return sheet;
 }
 
+function parseConfigBool(val) {
+  if (val === true) return true;
+  if (val === false) return false;
+  const s = String(val || '').trim().toLowerCase();
+  return s === 'true' || s === '1' || s === 'ya' || s === 'yes' || s === 'aktif';
+}
+
 function readConfig() {
   const sheet = getOrCreateSheet(CONFIG_SHEET, ['Key', 'Value']);
   const values = sheet.getDataRange().getValues();
+  const payMap = Object.assign({}, DEFAULT_CONFIG.enabledPaymentsMap);
   const cfg = {
     waAdmin: DEFAULT_CONFIG.waAdmin,
     reminderDays: DEFAULT_CONFIG.reminderDays,
     fonnteToken: DEFAULT_CONFIG.fonnteToken,
     brandName: DEFAULT_CONFIG.brandName,
     defaultShopeeFeePercent: DEFAULT_CONFIG.defaultShopeeFeePercent,
-    defaultShopeeFixedFee: DEFAULT_CONFIG.defaultShopeeFixedFee
+    defaultShopeeFixedFee: DEFAULT_CONFIG.defaultShopeeFixedFee,
+    enabledPayments: DEFAULT_CONFIG.enabledPayments,
+    enabledPaymentsMap: payMap
   };
+  let hasPayRows = false;
   for (let i = 1; i < values.length; i++) {
     const k = String(values[i][0] || '').trim();
     const v = values[i][1];
@@ -69,17 +99,52 @@ function readConfig() {
     if (k === 'brandName' && v !== '') cfg.brandName = String(v).trim();
     if (k === 'defaultShopeeFeePercent' && v !== '') cfg.defaultShopeeFeePercent = Number(v);
     if (k === 'defaultShopeeFixedFee' && v !== '') cfg.defaultShopeeFixedFee = Number(v);
+    if (k === 'enabledPayments' && v !== '') cfg.enabledPayments = String(v).trim();
+    if (k.indexOf('pay_') === 0 && v !== '') {
+      const pid = k.substring(4).trim().toUpperCase();
+      if (pid) {
+        payMap[pid] = parseConfigBool(v);
+        hasPayRows = true;
+      }
+    }
   }
+  if (!hasPayRows && cfg.enabledPayments) {
+    const activeSet = {};
+    cfg.enabledPayments.split(/[,;\s]+/).forEach(function (item) {
+      const key = String(item || '').replace(/['"]/g, '').trim().toUpperCase();
+      if (key) activeSet[key] = true;
+    });
+    Object.keys(payMap).forEach(function (pid) {
+      payMap[pid] = Boolean(activeSet[pid]);
+    });
+  }
+  cfg.enabledPayments = Object.keys(payMap).filter(function (pid) { return payMap[pid]; }).join(',');
   if (isNaN(cfg.defaultShopeeFeePercent)) cfg.defaultShopeeFeePercent = 0.5;
   if (isNaN(cfg.defaultShopeeFixedFee)) cfg.defaultShopeeFixedFee = 0;
   return cfg;
 }
 
 function writeConfig(cfg) {
+  const existing = readConfig();
   const sheet = getOrCreateSheet(CONFIG_SHEET, ['Key', 'Value']);
   sheet.clearContents();
   const feePct = cfg.defaultShopeeFeePercent !== undefined ? Number(cfg.defaultShopeeFeePercent) : (cfg.defaultShopeeFee !== undefined ? Number(cfg.defaultShopeeFee) : 0.5);
   const feeFix = cfg.defaultShopeeFixedFee !== undefined ? Number(cfg.defaultShopeeFixedFee) : (cfg.defaultShopeeFixed !== undefined ? Number(cfg.defaultShopeeFixed) : 0);
+  const payMap = Object.assign({}, existing.enabledPaymentsMap || DEFAULT_CONFIG.enabledPaymentsMap);
+  if (cfg.enabledPaymentsMap && typeof cfg.enabledPaymentsMap === 'object') {
+    Object.keys(cfg.enabledPaymentsMap).forEach(function (pid) {
+      payMap[String(pid).toUpperCase()] = Boolean(cfg.enabledPaymentsMap[pid]);
+    });
+  } else if (cfg.enabledPayments !== undefined && String(cfg.enabledPayments).trim() !== '') {
+    const activeSet = {};
+    String(cfg.enabledPayments).split(/[,;\s]+/).forEach(function (item) {
+      const key = String(item || '').replace(/['"]/g, '').trim().toUpperCase();
+      if (key) activeSet[key] = true;
+    });
+    Object.keys(payMap).forEach(function (pid) {
+      payMap[pid] = Boolean(activeSet[pid]);
+    });
+  }
   const rows = [
     ['Key', 'Value'],
     ['waAdmin', String(cfg.waAdmin || '').trim()],
@@ -89,6 +154,9 @@ function writeConfig(cfg) {
     ['defaultShopeeFeePercent', isNaN(feePct) ? 0.5 : feePct],
     ['defaultShopeeFixedFee', isNaN(feeFix) ? 0 : feeFix]
   ];
+  Object.keys(payMap).forEach(function (pid) {
+    rows.push(['pay_' + pid, Boolean(payMap[pid])]);
+  });
   sheet.getRange(1, 1, rows.length, 2).setValues(rows);
   sheet.getRange(1, 1, 1, 2).setFontWeight('bold');
 }
@@ -100,6 +168,12 @@ function doGet(e) {
     }
     if (e && e.parameter && e.parameter.action === 'stats') {
       return handleGetPackageStats();
+    }
+    if (e && e.parameter && e.parameter.action === 'vouchers') {
+      return handleGetVouchers();
+    }
+    if (e && e.parameter && e.parameter.action === 'config') {
+      return handleGetWebConfig();
     }
     if (e && e.parameter && e.parameter.action === 'runNotifCheck') {
       const summary = cekNotifikasiHarian(true);
@@ -150,7 +224,8 @@ function doGet(e) {
           shopeeFixedFee: isNaN(feeFix) ? 0 : feeFix,
           claimStatus: row.length > 21 ? String(row[21] || '').trim() : '',
           notes: row.length > 22 ? String(row[22] || '').trim() : '',
-          renewalCount: row.length > 23 ? (parseInt(row[23], 10) || 0) : 0
+          renewalCount: row.length > 23 ? (parseInt(row[23], 10) || 0) : 0,
+          source: row.length > 24 ? String(row[24] || '').trim() : ''
         };
       }
     }
@@ -240,6 +315,9 @@ function doPost(e) {
           const feeFix = hasUser && u.shopeeFixedFee !== undefined ? Math.max(0, Number(u.shopeeFixedFee) || 0) : 0;
           const totalFeeRp = hasUser ? (Math.round(gross * (feePct / 100)) + feeFix) : 0;
           const netRp = hasUser ? Math.max(0, gross - totalFeeRp) : 0;
+          const inferredSource = !hasUser
+            ? ''
+            : (u.source ? String(u.source).trim() : ((String(u.shopeeOrderNo || '').indexOf('SYN-') === 0 || (!u.shopeeUsername && !u.shopeeOrderNo)) ? 'Web' : 'Shopee'));
           rows.push([
             g.id || '', g.packageName || '', g.adminEmail || '', g.tglAktif || '',
             basePrice, ppnPercent, ppnAmount, totalModal,
@@ -251,7 +329,8 @@ function doPost(e) {
             hasUser ? feePct : '', hasUser ? feeFix : 0, totalFeeRp, netRp,
             hasUser && u.claimStatus ? u.claimStatus : '',
             hasUser && u.notes ? u.notes : '',
-            hasUser && u.renewalCount ? Number(u.renewalCount) : 0
+            hasUser && u.renewalCount ? Number(u.renewalCount) : 0,
+            inferredSource
           ]);
         }
       });
@@ -484,7 +563,7 @@ function cekNotifikasiHarian(ignoreTimeCheck) {
 
         const body = 'Halo ' + sapaan + ',\n\n' +
           'Kami ingin menginformasikan bahwa masa aktif layanan ' + packageName + ' (' + durasi + ' Bulan) untuk akun ' + userEmail + ' akan berakhir pada ' + tglIndo + ' (' + infoSisa + ').' +
-          (cleanOrderNo ? ('\nNomor Pesanan Shopee: ' + cleanOrderNo) : '') +
+          (cleanOrderNo ? ('\nNomor Pesanan: ' + cleanOrderNo) : '') +
           '\n\n' + ctaText + '\n\nHormat kami,\n' + cfg.brandName;
 
         const reminderRows = [
@@ -493,7 +572,7 @@ function cekNotifikasiHarian(ignoreTimeCheck) {
           { label: 'Berakhir Pada', value: tglIndo + ' (' + infoSisa + ')' }
         ];
         if (cleanOrderNo) {
-          reminderRows.push({ label: 'No. Pesanan Shopee', value: cleanOrderNo });
+          reminderRows.push({ label: 'No. Pesanan', value: cleanOrderNo });
         }
 
         const htmlBody = buildBrandEmailHtml({
@@ -701,6 +780,8 @@ function onOpen() {
     .addItem('Kosongkan Sheet yang Sedang Dibuka', 'clearActiveSheetSafe');
 
   ui.createMenu('SynthAI Admin')
+    .addItem('Sinkronkan WebOrders (PAID) ke SynthAl_Data', 'syncPaidWebOrdersToDataManual')
+    .addSeparator()
     .addSubMenu(poMenu)
     .addSubMenu(clearMenu)
     .addToUi();

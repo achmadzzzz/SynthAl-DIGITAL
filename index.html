@@ -161,16 +161,18 @@
                 <p class="section-desc">Pilih durasi lebih panjang untuk harga per bulan yang lebih hemat dan bebas repot perpanjang tiap bulan.</p>
             </div>
 
-            <!-- Banner Promo Voucher Desember -->
-            <div class="voucher-promo-banner" aria-label="Promo Voucher Desember">
-                <div class="voucher-promo-text">
-                    <span><strong>Promo Spesial Desember 2026:</strong> Diskon <strong>10%</strong> (maks. Rp 50.000) untuk semua paket &amp; durasi</span>
-                    <span class="voucher-promo-sub">Berlaku 1 – 31 Desember 2026 &bull; Klik kode di samping untuk otomatis terpasang saat checkout</span>
+            <!-- Banner Promo Voucher -->
+            <div id="voucherBannerList" class="voucher-banner-list" aria-label="Promo Voucher">
+                <div id="voucherPromoBanner" class="voucher-promo-banner">
+                    <div class="voucher-promo-text">
+                        <span id="voucherBannerTitle"><strong>Promo Spesial Desember 2026:</strong> Diskon <strong>10%</strong> (maks. Rp 50.000) untuk semua paket &amp; durasi</span>
+                        <span id="voucherBannerSub" class="voucher-promo-sub">Berlaku 1 – 31 Desember 2026 &bull; Klik kode di samping untuk otomatis terpasang saat checkout</span>
+                    </div>
+                    <button type="button" id="usePromoVoucherBtn" class="voucher-code-chip" data-voucher-code="DESEMBER" title="Gunakan kode voucher DESEMBER">
+                        <span id="voucherBannerCodeText">KODE: DESEMBER</span>
+                        <span>&#127915;</span>
+                    </button>
                 </div>
-                <button type="button" id="usePromoVoucherBtn" class="voucher-code-chip" title="Gunakan kode voucher DESEMBER">
-                    <span>KODE: DESEMBER</span>
-                    <span>&#127915;</span>
-                </button>
             </div>
 
             <!-- 4 Tab Durasi Interaktif -->
@@ -198,17 +200,18 @@
             <div class="pricing-grid">
                 <!-- Kartu 1: Google AI Plus — Paket Lega -->
                 <article class="card">
-                    <span class="card-badge badge-blue" id="badge-plus-lega">PROMO &bull; Semi-Private (Maks. 3 User)</span>
+                    <span class="card-badge badge-blue" id="badge-plus-lega">PROMO &bull; Lega (Grup 3 Orang)</span>
                     <h3 class="card-title">Google AI Plus — Paket Lega</h3>
                     <div class="card-social-proof" id="social-proof-plus-lega">
                         <span class="card-rating-empty">Memuat statistik...</span>
                     </div>
-                    <p class="card-subtitle">Grup longgar maksimal 3 pengguna. Cocok untuk tugas kuliah, kerja harian, dan ekstra ruang Google Drive.</p>
+                    <p class="card-subtitle">Grup patungan resmi untuk 1 akun Gmail pribadi Anda. Cocok untuk tugas kuliah, kerja harian, dan ekstra ruang Google Drive.</p>
 
+                    <div class="cap-helper-text">Harga untuk <strong>1 akun Gmail</strong> &bull; pilih kapasitas grup:</div>
                     <div class="pro-capacity-toggle" role="group" aria-label="Pilih Kapasitas Grup AI Plus Lega">
-                        <button type="button" class="pro-cap-btn plus-cap-btn" data-plus-package="plus-lega-4">Maks. 4 User</button>
-                        <button type="button" class="pro-cap-btn plus-cap-btn active" data-plus-package="plus-lega">Maks. 3 User</button>
-                        <button type="button" class="pro-cap-btn plus-cap-btn" data-plus-package="plus-lega-2">Maks. 2 User</button>
+                        <button type="button" class="pro-cap-btn plus-cap-btn" data-plus-package="plus-lega-4">Hemat (4 Org)</button>
+                        <button type="button" class="pro-cap-btn plus-cap-btn active" data-plus-package="plus-lega">Lega (3 Org)</button>
+                        <button type="button" class="pro-cap-btn plus-cap-btn" data-plus-package="plus-lega-2">Privat (2 Org)</button>
                     </div>
 
                     <div class="price-box">
@@ -233,7 +236,7 @@
                         </li>
                         <li>
                             <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                            <span id="plus-storage-text">Penyimpanan <strong>400 GB Cloud Bersama</strong> (maks. 3 user/grup)</span>
+                            <span id="plus-storage-text">Penyimpanan <strong>400 GB Cloud Bersama</strong> (grup 3 orang)</span>
                         </li>
                         <li>
                             <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
@@ -299,17 +302,18 @@
 
                 <!-- Kartu 3: Google AI Pro — Paket Lega [PALING POPULER] -->
                 <article class="card card-popular">
-                    <span class="card-badge badge-popular" id="badge-pro-lega">&#9733; TERLARIS &bull; Paling Populer (Maks. 3 User)</span>
+                    <span class="card-badge badge-popular" id="badge-pro-lega">&#9733; TERLARIS &bull; Lega (Grup 3 Orang)</span>
                     <h3 class="card-title">Google AI Pro — Paket Lega</h3>
                     <div class="card-social-proof" id="social-proof-pro-lega">
                         <span class="card-rating-empty">Memuat statistik...</span>
                     </div>
                     <p class="card-subtitle">Performa AI maksimal &amp; ruang cloud super lega 5 TB untuk riset mendalam, kreator, dan kerja intensif.</p>
 
+                    <div class="cap-helper-text">Harga untuk <strong>1 akun Gmail</strong> &bull; pilih kapasitas grup:</div>
                     <div class="pro-capacity-toggle" role="group" aria-label="Pilih Kapasitas Grup AI Pro">
-                        <button type="button" class="pro-cap-btn" data-pro-package="pro-lega-4">Maks. 4 User</button>
-                        <button type="button" class="pro-cap-btn active" data-pro-package="pro-lega">Maks. 3 User</button>
-                        <button type="button" class="pro-cap-btn" data-pro-package="pro-lega-2">Maks. 2 User</button>
+                        <button type="button" class="pro-cap-btn" data-pro-package="pro-lega-4">Hemat (4 Org)</button>
+                        <button type="button" class="pro-cap-btn active" data-pro-package="pro-lega">Lega (3 Org)</button>
+                        <button type="button" class="pro-cap-btn" data-pro-package="pro-lega-2">Privat (2 Org)</button>
                     </div>
 
                     <div class="price-box">
@@ -338,7 +342,7 @@
                         </li>
                         <li>
                             <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                            <span id="pro-storage-text">Penyimpanan <strong>5 TB Cloud Bersama</strong> (maks. 3 user/grup)</span>
+                            <span id="pro-storage-text">Penyimpanan <strong>5 TB Cloud Bersama</strong> (grup 3 orang)</span>
                         </li>
                         <li>
                             <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
@@ -465,9 +469,9 @@
                         </tr>
                         <tr>
                             <td class="td-label">Kapasitas Grup</td>
-                            <td>Pilihan Maks. 4, 3, atau 2 User / Grup</td>
+                            <td>Hemat (4 Org), Lega (3 Org), atau Privat (2 Org)</td>
                             <td>1 User Pembeli (Family)</td>
-                            <td>Pilihan Maks. 4, 3, atau 2 User / Grup</td>
+                            <td>Hemat (4 Org), Lega (3 Org), atau Privat (2 Org)</td>
                             <td>Maks. 5 User / Grup (Antrean)</td>
                         </tr>
                         <tr>
@@ -494,60 +498,60 @@
                         <tr>
                             <td class="td-label">Harga 1 Bulan</td>
                             <td>
-                                <div>4 User: <strong>Rp 45.000</strong></div>
-                                <div style="margin-top:4px;">3 User: <strong>Rp 55.000</strong></div>
-                                <div style="margin-top:4px;">2 User: <strong>Rp 69.000</strong></div>
+                                <div>Hemat (4 Org): <strong>Rp 45.000</strong></div>
+                                <div style="margin-top:4px;">Lega (3 Org): <strong>Rp 55.000</strong></div>
+                                <div style="margin-top:4px;">Privat (2 Org): <strong>Rp 69.000</strong></div>
                             </td>
                             <td><strong>Rp 50.000</strong><span class="promo-pill-inline">Promo</span></td>
                             <td>
-                                <div>4 User: <strong>Rp 109.000</strong></div>
-                                <div style="margin-top:4px;">3 User: <strong>Rp 135.000</strong></div>
-                                <div style="margin-top:4px;">2 User: <strong>Rp 199.000</strong></div>
+                                <div>Hemat (4 Org): <strong>Rp 109.000</strong></div>
+                                <div style="margin-top:4px;">Lega (3 Org): <strong>Rp 135.000</strong></div>
+                                <div style="margin-top:4px;">Privat (2 Org): <strong>Rp 199.000</strong></div>
                             </td>
                             <td><strong>Rp 449.000</strong><span class="ultra-pill-inline">Pre-Order</span></td>
                         </tr>
                         <tr>
                             <td class="td-label">Harga 3 Bulan</td>
                             <td>
-                                <div>4 User: <strong>Rp 125.000</strong><span class="td-save">Hemat Rp 10.000</span></div>
-                                <div style="margin-top:6px;">3 User: <strong>Rp 155.000</strong><span class="td-save">Hemat Rp 10.000</span></div>
-                                <div style="margin-top:6px;">2 User: <strong>Rp 195.000</strong><span class="td-save">Hemat Rp 12.000</span></div>
+                                <div>Hemat (4 Org): <strong>Rp 125.000</strong><span class="td-save">Hemat Rp 10.000</span></div>
+                                <div style="margin-top:6px;">Lega (3 Org): <strong>Rp 155.000</strong><span class="td-save">Hemat Rp 10.000</span></div>
+                                <div style="margin-top:6px;">Privat (2 Org): <strong>Rp 195.000</strong><span class="td-save">Hemat Rp 12.000</span></div>
                             </td>
                             <td class="td-muted">Khusus 1 Bulan</td>
                             <td>
-                                <div>4 User: <strong>Rp 309.000</strong><span class="td-save">Hemat Rp 18.000</span></div>
-                                <div style="margin-top:6px;">3 User: <strong>Rp 380.000</strong><span class="td-save">Hemat Rp 25.000</span></div>
-                                <div style="margin-top:6px;">2 User: <strong>Rp 575.000</strong><span class="td-save">Hemat Rp 22.000</span></div>
+                                <div>Hemat (4 Org): <strong>Rp 309.000</strong><span class="td-save">Hemat Rp 18.000</span></div>
+                                <div style="margin-top:6px;">Lega (3 Org): <strong>Rp 380.000</strong><span class="td-save">Hemat Rp 25.000</span></div>
+                                <div style="margin-top:6px;">Privat (2 Org): <strong>Rp 575.000</strong><span class="td-save">Hemat Rp 22.000</span></div>
                             </td>
                             <td class="td-muted">Khusus 1 Bulan (PO)</td>
                         </tr>
                         <tr>
                             <td class="td-label">Harga 6 Bulan</td>
                             <td>
-                                <div>4 User: <strong>Rp 239.000</strong><span class="td-save">Hemat Rp 31.000</span></div>
-                                <div style="margin-top:6px;">3 User: <strong>Rp 299.000</strong><span class="td-save">Hemat Rp 31.000</span></div>
-                                <div style="margin-top:6px;">2 User: <strong>Rp 379.000</strong><span class="td-save">Hemat Rp 35.000</span></div>
+                                <div>Hemat (4 Org): <strong>Rp 239.000</strong><span class="td-save">Hemat Rp 31.000</span></div>
+                                <div style="margin-top:6px;">Lega (3 Org): <strong>Rp 299.000</strong><span class="td-save">Hemat Rp 31.000</span></div>
+                                <div style="margin-top:6px;">Privat (2 Org): <strong>Rp 379.000</strong><span class="td-save">Hemat Rp 35.000</span></div>
                             </td>
                             <td class="td-muted">Khusus 1 Bulan</td>
                             <td>
-                                <div>4 User: <strong>Rp 599.000</strong><span class="td-save">Hemat Rp 55.000</span></div>
-                                <div style="margin-top:6px;">3 User: <strong>Rp 749.000</strong><span class="td-save">Hemat Rp 61.000</span></div>
-                                <div style="margin-top:6px;">2 User: <strong>Rp 1.129.000</strong><span class="td-save">Hemat Rp 65.000</span></div>
+                                <div>Hemat (4 Org): <strong>Rp 599.000</strong><span class="td-save">Hemat Rp 55.000</span></div>
+                                <div style="margin-top:6px;">Lega (3 Org): <strong>Rp 749.000</strong><span class="td-save">Hemat Rp 61.000</span></div>
+                                <div style="margin-top:6px;">Privat (2 Org): <strong>Rp 1.129.000</strong><span class="td-save">Hemat Rp 65.000</span></div>
                             </td>
                             <td class="td-muted">Khusus 1 Bulan (PO)</td>
                         </tr>
                         <tr>
                             <td class="td-label">Harga 1 Tahun (12 Bln)</td>
                             <td>
-                                <div>4 User: <strong>Rp 459.000</strong><span class="td-save">Hemat Rp 81.000</span></div>
-                                <div style="margin-top:6px;">3 User: <strong>Rp 575.000</strong><span class="td-save">Hemat Rp 85.000</span></div>
-                                <div style="margin-top:6px;">2 User: <strong>Rp 599.000</strong><span class="td-save">Hemat Rp 229.000</span></div>
+                                <div>Hemat (4 Org): <strong>Rp 459.000</strong><span class="td-save">Hemat Rp 81.000</span></div>
+                                <div style="margin-top:6px;">Lega (3 Org): <strong>Rp 575.000</strong><span class="td-save">Hemat Rp 85.000</span></div>
+                                <div style="margin-top:6px;">Privat (2 Org): <strong>Rp 599.000</strong><span class="td-save">Hemat Rp 229.000</span></div>
                             </td>
                             <td class="td-muted">Khusus 1 Bulan</td>
                             <td>
-                                <div>4 User: <strong>Rp 1.149.000</strong><span class="td-save">Hemat Rp 159.000</span></div>
-                                <div style="margin-top:6px;">3 User: <strong>Rp 1.459.000</strong><span class="td-save">Hemat Rp 161.000</span></div>
-                                <div style="margin-top:6px;">2 User: <strong>Rp 2.199.000</strong><span class="td-save">Hemat Rp 189.000</span></div>
+                                <div>Hemat (4 Org): <strong>Rp 1.149.000</strong><span class="td-save">Hemat Rp 159.000</span></div>
+                                <div style="margin-top:6px;">Lega (3 Org): <strong>Rp 1.459.000</strong><span class="td-save">Hemat Rp 161.000</span></div>
+                                <div style="margin-top:6px;">Privat (2 Org): <strong>Rp 2.199.000</strong><span class="td-save">Hemat Rp 189.000</span></div>
                             </td>
                             <td class="td-muted">Khusus 1 Bulan (PO)</td>
                         </tr>
@@ -763,90 +767,121 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Pilih Paket <span class="req">*</span></label>
+                    <label class="form-label">Paket Dipilih</label>
+                    <div class="selected-pkg-summary" id="selectedPkgSummaryCard">
+                        <div class="selected-pkg-info">
+                            <div class="selected-pkg-title" id="summaryPkgTitle">Google AI Plus — Lega (Grup 3 Orang)</div>
+                            <div class="selected-pkg-meta" id="summaryPkgMeta">Durasi: 1 Bulan &bull; 400 GB Cloud</div>
+                        </div>
+                        <div class="selected-pkg-right">
+                            <span class="selected-pkg-price" id="summaryPkgPrice">Rp 55.000</span>
+                            <button type="button" id="togglePkgEditorBtn" class="btn-pkg-change">Ubah</button>
+                        </div>
+                    </div>
+
                     <input type="hidden" id="modalPackage" value="plus-lega">
-                    <div class="package-card-list" id="modalPackageList" role="radiogroup" aria-label="Pilih Paket">
-                        <button type="button" class="package-card-btn active" data-pkg-choice="plus">
-                            <span class="pkg-card-main">
-                                <span class="pkg-card-title-row">
-                                    <span class="pkg-card-title">Google AI Plus — Paket Lega</span>
-                                    <span class="pkg-card-badge" id="modal-badge-plus-lega">Maks. 3 User</span>
+
+                    <div id="packageEditorPanel" class="pkg-editor-panel">
+                        <div class="package-card-list" id="modalPackageList" role="radiogroup" aria-label="Pilih Paket" style="margin-bottom:12px;">
+                            <button type="button" class="package-card-btn active" data-pkg-choice="plus">
+                                <span class="pkg-card-main">
+                                    <span class="pkg-card-title-row">
+                                        <span class="pkg-card-title">Google AI Plus — Paket Lega</span>
+                                        <span class="pkg-card-badge" id="modal-badge-plus-lega">Lega (3 Org)</span>
+                                    </span>
+                                    <span class="pkg-card-sub">400 GB Cloud • Gemini 4 Hydrogen</span>
                                 </span>
-                                <span class="pkg-card-sub">400 GB Cloud • Gemini 4 Hydrogen</span>
-                            </span>
-                            <span class="pkg-card-price" id="modal-price-plus-lega">Rp 55.000</span>
-                        </button>
+                                <span class="pkg-card-price" id="modal-price-plus-lega">Rp 55.000</span>
+                            </button>
 
-                        <button type="button" class="package-card-btn" data-pkg-choice="plus-mandiri">
-                            <span class="pkg-card-main">
-                                <span class="pkg-card-title-row">
-                                    <span class="pkg-card-title">Google AI Plus — Mandiri</span>
-                                    <span class="pkg-card-badge badge-promo-mini">Promo 1 Bln</span>
+                            <button type="button" class="package-card-btn" data-pkg-choice="plus-mandiri">
+                                <span class="pkg-card-main">
+                                    <span class="pkg-card-title-row">
+                                        <span class="pkg-card-title">Google AI Plus — Mandiri</span>
+                                        <span class="pkg-card-badge badge-promo-mini">Promo 1 Bln</span>
+                                    </span>
+                                    <span class="pkg-card-sub">400 GB Utuh (1 User) • Khusus 1 Bulan</span>
                                 </span>
-                                <span class="pkg-card-sub">400 GB Utuh (1 User) • Khusus 1 Bulan</span>
-                            </span>
-                            <span class="pkg-card-price" id="modal-price-plus-mandiri">Rp 50.000</span>
-                        </button>
+                                <span class="pkg-card-price" id="modal-price-plus-mandiri">Rp 50.000</span>
+                            </button>
 
-                        <button type="button" class="package-card-btn" data-pkg-choice="pro">
-                            <span class="pkg-card-main">
-                                <span class="pkg-card-title-row">
-                                    <span class="pkg-card-title">Google AI Pro — Paket Lega</span>
-                                    <span class="pkg-card-badge">&#9733; Terlaris</span>
+                            <button type="button" class="package-card-btn" data-pkg-choice="pro">
+                                <span class="pkg-card-main">
+                                    <span class="pkg-card-title-row">
+                                        <span class="pkg-card-title">Google AI Pro — Paket Lega</span>
+                                        <span class="pkg-card-badge">&#9733; Terlaris</span>
+                                    </span>
+                                    <span class="pkg-card-sub">5 TB Cloud • Semua Model + Orchestrator</span>
                                 </span>
-                                <span class="pkg-card-sub">5 TB Cloud • Semua Model + Orchestrator</span>
-                            </span>
-                            <span class="pkg-card-price" id="modal-price-pro">Rp 135.000</span>
-                        </button>
-                    </div>
-                </div>
+                                <span class="pkg-card-price" id="modal-price-pro">Rp 135.000</span>
+                            </button>
+                        </div>
 
-                <div class="form-group pro-sub-group" id="plusCapacityGroup">
-                    <label class="form-label">Kapasitas Grup Google AI Plus Lega <span class="req">*</span></label>
-                    <div class="pro-sub-grid" role="radiogroup" aria-label="Pilih Kapasitas Grup AI Plus Lega">
-                        <button type="button" class="pro-sub-btn plus-sub-btn" data-plus-sub="plus-lega-4">
-                            <span class="pro-sub-title">Maks. 4 User</span>
-                            <span class="pro-sub-price" id="modal-price-plus-4">Rp 45.000</span>
-                        </button>
-                        <button type="button" class="pro-sub-btn plus-sub-btn active" data-plus-sub="plus-lega">
-                            <span class="pro-sub-title">Maks. 3 User</span>
-                            <span class="pro-sub-price" id="modal-price-plus-3">Rp 55.000</span>
-                        </button>
-                        <button type="button" class="pro-sub-btn plus-sub-btn" data-plus-sub="plus-lega-2">
-                            <span class="pro-sub-title">Maks. 2 User</span>
-                            <span class="pro-sub-price" id="modal-price-plus-2">Rp 69.000</span>
-                        </button>
-                    </div>
-                </div>
+                        <div class="form-group pro-sub-group" id="plusCapacityGroup">
+                            <label class="form-label">Pilih Kapasitas Grup — 1 Akun Gmail Anda <span class="req">*</span></label>
+                            <div class="pro-sub-grid" role="radiogroup" aria-label="Pilih Kapasitas Grup AI Plus Lega">
+                                <button type="button" class="pro-sub-btn plus-sub-btn" data-plus-sub="plus-lega-4">
+                                    <span class="pro-sub-title">Hemat (4 Org)</span>
+                                    <span class="pro-sub-price" id="modal-price-plus-4">Rp 45.000</span>
+                                </button>
+                                <button type="button" class="pro-sub-btn plus-sub-btn active" data-plus-sub="plus-lega">
+                                    <span class="pro-sub-title">Lega (3 Org)</span>
+                                    <span class="pro-sub-price" id="modal-price-plus-3">Rp 55.000</span>
+                                </button>
+                                <button type="button" class="pro-sub-btn plus-sub-btn" data-plus-sub="plus-lega-2">
+                                    <span class="pro-sub-title">Privat (2 Org)</span>
+                                    <span class="pro-sub-price" id="modal-price-plus-2">Rp 69.000</span>
+                                </button>
+                            </div>
+                        </div>
 
-                <div class="form-group pro-sub-group" id="proCapacityGroup">
-                    <label class="form-label">Kapasitas Grup Google AI Pro <span class="req">*</span></label>
-                    <div class="pro-sub-grid" role="radiogroup" aria-label="Pilih Kapasitas Grup AI Pro">
-                        <button type="button" class="pro-sub-btn" data-pro-sub="pro-lega-4">
-                            <span class="pro-sub-title">Maks. 4 User</span>
-                            <span class="pro-sub-price" id="modal-price-pro-4">Rp 109.000</span>
-                        </button>
-                        <button type="button" class="pro-sub-btn active" data-pro-sub="pro-lega">
-                            <span class="pro-sub-title">Maks. 3 User</span>
-                            <span class="pro-sub-price" id="modal-price-pro-3">Rp 135.000</span>
-                        </button>
-                        <button type="button" class="pro-sub-btn" data-pro-sub="pro-lega-2">
-                            <span class="pro-sub-title">Maks. 2 User</span>
-                            <span class="pro-sub-price" id="modal-price-pro-2">Rp 199.000</span>
-                        </button>
+                        <div class="form-group pro-sub-group" id="proCapacityGroup">
+                            <label class="form-label">Pilih Kapasitas Grup — 1 Akun Gmail Anda <span class="req">*</span></label>
+                            <div class="pro-sub-grid" role="radiogroup" aria-label="Pilih Kapasitas Grup AI Pro">
+                                <button type="button" class="pro-sub-btn" data-pro-sub="pro-lega-4">
+                                    <span class="pro-sub-title">Hemat (4 Org)</span>
+                                    <span class="pro-sub-price" id="modal-price-pro-4">Rp 109.000</span>
+                                </button>
+                                <button type="button" class="pro-sub-btn active" data-pro-sub="pro-lega">
+                                    <span class="pro-sub-title">Lega (3 Org)</span>
+                                    <span class="pro-sub-price" id="modal-price-pro-3">Rp 135.000</span>
+                                </button>
+                                <button type="button" class="pro-sub-btn" data-pro-sub="pro-lega-2">
+                                    <span class="pro-sub-title">Privat (2 Org)</span>
+                                    <span class="pro-sub-price" id="modal-price-pro-2">Rp 199.000</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div style="margin-top:12px;">
+                            <label class="form-label">Pilih Durasi</label>
+                            <div class="modal-duration-grid" id="modalDurationGroup">
+                                <button type="button" class="modal-duration-btn active" data-modal-duration="1">1 Bulan</button>
+                                <button type="button" class="modal-duration-btn" data-modal-duration="3">3 Bulan</button>
+                                <button type="button" class="modal-duration-btn" data-modal-duration="6">6 Bulan</button>
+                                <button type="button" class="modal-duration-btn" data-modal-duration="12">1 Tahun</button>
+                            </div>
+                            <div id="mandiriDurationNote" class="mandiri-note">
+                                Paket Mandiri khusus durasi 1 Bulan — Rp 50.000
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Pilih Durasi</label>
-                    <div class="modal-duration-grid" id="modalDurationGroup">
-                        <button type="button" class="modal-duration-btn active" data-modal-duration="1">1 Bulan</button>
-                        <button type="button" class="modal-duration-btn" data-modal-duration="3">3 Bulan</button>
-                        <button type="button" class="modal-duration-btn" data-modal-duration="6">6 Bulan</button>
-                        <button type="button" class="modal-duration-btn" data-modal-duration="12">1 Tahun</button>
+                    <div class="buyer-fields-grid">
+                        <div>
+                            <label for="buyerName" class="form-label">Nama Pembeli <span class="req">*</span></label>
+                            <input type="text" id="buyerName" class="form-control" placeholder="Contoh: Budi Santoso" required>
+                        </div>
+                        <div>
+                            <label for="buyerEmail" class="form-label">Alamat Gmail Pribadi <span class="req">*</span></label>
+                            <input type="email" id="buyerEmail" class="form-control" placeholder="contoh@gmail.com" required>
+                        </div>
                     </div>
-                    <div id="mandiriDurationNote" class="mandiri-note">
-                        Paket Mandiri khusus durasi 1 Bulan — Rp 50.000
+                    <div class="form-hint">
+                        <span>&#9888;</span>
+                        <span>Cukup kirim alamat email saja, JANGAN kirim password Anda!</span>
                     </div>
                 </div>
 
@@ -873,15 +908,25 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="voucherInput" class="form-label">Kode Voucher Promo (Opsional)</label>
-                    <div class="voucher-input-row">
-                        <input type="text" id="voucherInput" class="form-control" maxlength="24" placeholder="Masukkan kode (contoh: DESEMBER)">
-                        <button type="button" id="applyVoucherBtn" class="btn btn-outline">Pakai</button>
+                    <div class="optional-tools-row">
+                        <div id="voucherQuickChips" class="voucher-quick-chips-inline" style="display:flex;flex-wrap:wrap;gap:6px;">
+                            <button type="button" class="voucher-quick-btn" data-quick-voucher="DESEMBER">
+                                &#127915; Pakai <strong>DESEMBER</strong> (-10%)
+                            </button>
+                        </div>
+                        <div class="optional-links-group">
+                            <button type="button" id="toggleVoucherInputBtn" class="optional-link-btn">Kode lain?</button>
+                            <button type="button" id="toggleNoteInputBtn" class="optional-link-btn">+ Catatan</button>
+                        </div>
                     </div>
-                    <div class="voucher-quick-chips">
-                        <button type="button" class="voucher-quick-btn" data-quick-voucher="DESEMBER">
-                            &#127915; Pakai <strong>DESEMBER</strong> (Diskon 10%, maks. Rp 50.000)
-                        </button>
+                    <div id="voucherManualBox" class="collapsible-field">
+                        <div class="voucher-input-row">
+                            <input type="text" id="voucherInput" class="form-control" maxlength="24" placeholder="Masukkan kode voucher...">
+                            <button type="button" id="applyVoucherBtn" class="btn btn-outline">Pakai</button>
+                        </div>
+                    </div>
+                    <div id="buyerNoteBox" class="collapsible-field">
+                        <textarea id="buyerNote" rows="2" class="form-control" placeholder="Catatan tambahan (opsional, contoh: aktivasi malam hari)"></textarea>
                     </div>
                     <div id="voucherFeedback" class="voucher-feedback" role="status"></div>
                 </div>
@@ -896,25 +941,6 @@
                         <div class="summary-sub" id="modalSavingBadge">Harga normal bulanan</div>
                         <div style="font-size:12px; color:#94A3B8;" id="modalPerMonth"></div>
                     </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="buyerName" class="form-label">Nama Pembeli <span class="req">*</span></label>
-                    <input type="text" id="buyerName" class="form-control" placeholder="Contoh: Budi Santoso" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="buyerEmail" class="form-label">Alamat Gmail Pribadi <span class="req">*</span></label>
-                    <input type="email" id="buyerEmail" class="form-control" placeholder="contoh@gmail.com" required>
-                    <div class="form-hint">
-                        <span>&#9888;</span>
-                        <span>Cukup kirim alamat email saja, JANGAN kirim password Anda!</span>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="buyerNote" class="form-label">Catatan Tambahan (Opsional)</label>
-                    <textarea id="buyerNote" rows="2" class="form-control" placeholder="Contoh: Aktivasi malam hari / info tambahan lainnya"></textarea>
                 </div>
 
                 <div class="checklist-box">
