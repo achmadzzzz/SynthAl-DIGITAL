@@ -77,6 +77,12 @@ window.SynthAI.CONFIG = {
             prices: { '1': 55000, '3': 155000, '6': 299000, '12': 575000 },
             savings: { '1': '', '3': 'Hemat Rp 10.000', '6': 'Hemat Rp 31.000', '12': 'Hemat Rp 85.000' }
         },
+        'plus-lega-4': {
+            name: 'Google AI Plus — Paket Lega (Maks. 4 User)',
+            onlyOneMonth: false,
+            prices: { '1': 45000, '3': 125000, '6': 239000, '12': 459000 },
+            savings: { '1': '', '3': 'Hemat Rp 10.000', '6': 'Hemat Rp 31.000', '12': 'Hemat Rp 81.000' }
+        },
         'plus-lega-2': {
             name: 'Google AI Plus — Paket Lega (Maks. 2 User)',
             onlyOneMonth: false,
@@ -94,6 +100,12 @@ window.SynthAI.CONFIG = {
             onlyOneMonth: false,
             prices: { '1': 135000, '3': 380000, '6': 749000, '12': 1459000 },
             savings: { '1': '', '3': 'Hemat Rp 25.000', '6': 'Hemat Rp 61.000', '12': 'Hemat Rp 161.000' }
+        },
+        'pro-lega-4': {
+            name: 'Google AI Pro — Paket Lega (Maks. 4 User)',
+            onlyOneMonth: false,
+            prices: { '1': 109000, '3': 309000, '6': 599000, '12': 1149000 },
+            savings: { '1': '', '3': 'Hemat Rp 18.000', '6': 'Hemat Rp 55.000', '12': 'Hemat Rp 159.000' }
         },
         'pro-lega-2': {
             name: 'Google AI Pro — Paket Lega (Maks. 2 User)',

@@ -182,15 +182,14 @@ window.SynthAI = window.SynthAI || {};
                 const pkgKey = btn.getAttribute('data-plus-package');
                 if (!PACKAGES[pkgKey]) return;
                 selectedPlusCatalogKey = pkgKey;
-                const isTwoUser = pkgKey === 'plus-lega-2';
+                const capNum = pkgKey === 'plus-lega-4' ? '4' : (pkgKey === 'plus-lega-2' ? '2' : '3');
 
                 plusCapBtns.forEach((b) => b.classList.toggle('active', b === btn));
                 if (plusBadgeEl) {
-                    plusBadgeEl.innerHTML = 'PROMO &bull; Semi-Private (' + (isTwoUser ? 'Maks. 2 User' : 'Maks. 3 User') + ')';
+                    plusBadgeEl.innerHTML = 'PROMO &bull; Semi-Private (Maks. ' + capNum + ' User)';
                 }
                 if (plusStorageText) {
-                    const maxLabel = isTwoUser ? 'maks. 2 user/grup' : 'maks. 3 user/grup';
-                    plusStorageText.innerHTML = 'Penyimpanan <strong>400 GB Cloud Bersama</strong> (' + maxLabel + ')';
+                    plusStorageText.innerHTML = 'Penyimpanan <strong>400 GB Cloud Bersama</strong> (maks. ' + capNum + ' user/grup)';
                 }
                 if (plusOrderBtn) {
                     plusOrderBtn.setAttribute('data-order-package', pkgKey);
@@ -208,15 +207,14 @@ window.SynthAI = window.SynthAI || {};
                 const pkgKey = btn.getAttribute('data-pro-package');
                 if (!PACKAGES[pkgKey]) return;
                 selectedProCatalogKey = pkgKey;
-                const isTwoUser = pkgKey === 'pro-lega-2';
+                const capNum = pkgKey === 'pro-lega-4' ? '4' : (pkgKey === 'pro-lega-2' ? '2' : '3');
 
                 proCapBtns.forEach((b) => b.classList.toggle('active', b === btn));
                 if (proBadgeEl) {
-                    proBadgeEl.innerHTML = '&#9733; TERLARIS &bull; Paling Populer (' + (isTwoUser ? 'Maks. 2 User' : 'Maks. 3 User') + ')';
+                    proBadgeEl.innerHTML = '&#9733; TERLARIS &bull; Paling Populer (Maks. ' + capNum + ' User)';
                 }
                 if (proStorageText) {
-                    const maxLabel = isTwoUser ? 'maks. 2 user/grup' : 'maks. 3 user/grup';
-                    proStorageText.innerHTML = 'Penyimpanan <strong>5 TB Cloud Bersama</strong> (' + maxLabel + ')';
+                    proStorageText.innerHTML = 'Penyimpanan <strong>5 TB Cloud Bersama</strong> (maks. ' + capNum + ' user/grup)';
                 }
                 if (proOrderBtn) {
                     proOrderBtn.setAttribute('data-order-package', pkgKey);
@@ -548,8 +546,8 @@ window.SynthAI = window.SynthAI || {};
 
         function syncPackageCardsUI() {
             const currentKey = modalPackage.value || 'plus-lega';
-            const isPlusLega = currentKey === 'plus-lega' || currentKey === 'plus-lega-2';
-            const isPro = currentKey === 'pro-lega' || currentKey === 'pro-lega-2';
+            const isPlusLega = currentKey === 'plus-lega' || currentKey === 'plus-lega-2' || currentKey === 'plus-lega-4';
+            const isPro = currentKey === 'pro-lega' || currentKey === 'pro-lega-2' || currentKey === 'pro-lega-4';
             const activeChoice = isPro ? 'pro' : (isPlusLega ? 'plus' : currentKey);
 
             packageCardBtns.forEach((btn) => {
@@ -573,21 +571,26 @@ window.SynthAI = window.SynthAI || {};
             const dur = modalDuration || '1';
             const badgePlusLegaEl = document.getElementById('modal-badge-plus-lega');
             const pricePlusLegaEl = document.getElementById('modal-price-plus-lega');
+            const pricePlus4El = document.getElementById('modal-price-plus-4');
             const pricePlus3El = document.getElementById('modal-price-plus-3');
             const pricePlus2El = document.getElementById('modal-price-plus-2');
             const pricePlusMandiriEl = document.getElementById('modal-price-plus-mandiri');
             const priceProEl = document.getElementById('modal-price-pro');
+            const pricePro4El = document.getElementById('modal-price-pro-4');
             const pricePro3El = document.getElementById('modal-price-pro-3');
             const pricePro2El = document.getElementById('modal-price-pro-2');
 
             const activePlusKey = isPlusLega ? currentKey : selectedPlusCatalogKey;
             if (badgePlusLegaEl) {
-                badgePlusLegaEl.textContent = activePlusKey === 'plus-lega-2' ? 'Maks. 2 User' : 'Maks. 3 User';
+                const plusCapNum = activePlusKey === 'plus-lega-4' ? '4' : (activePlusKey === 'plus-lega-2' ? '2' : '3');
+                badgePlusLegaEl.textContent = 'Maks. ' + plusCapNum + ' User';
             }
+            if (pricePlus4El) pricePlus4El.textContent = formatRupiah(PACKAGES['plus-lega-4'].prices[dur]);
             if (pricePlus3El) pricePlus3El.textContent = formatRupiah(PACKAGES['plus-lega'].prices[dur]);
             if (pricePlus2El) pricePlus2El.textContent = formatRupiah(PACKAGES['plus-lega-2'].prices[dur]);
             if (pricePlusLegaEl) pricePlusLegaEl.textContent = formatRupiah(PACKAGES[activePlusKey].prices[dur]);
             if (pricePlusMandiriEl) pricePlusMandiriEl.textContent = formatRupiah(PACKAGES['plus-mandiri'].prices['1']);
+            if (pricePro4El) pricePro4El.textContent = formatRupiah(PACKAGES['pro-lega-4'].prices[dur]);
             if (pricePro3El) pricePro3El.textContent = formatRupiah(PACKAGES['pro-lega'].prices[dur]);
             if (pricePro2El) pricePro2El.textContent = formatRupiah(PACKAGES['pro-lega-2'].prices[dur]);
             if (priceProEl) {

@@ -674,3 +674,109 @@ function handleGetPackageStats() {
     .createTextOutput(JSON.stringify({ status: 'success', stats: result }))
     .setMimeType(ContentService.MimeType.JSON);
 }
+
+// ==========================================================================
+// Menu Google Sheets ("SynthAI Admin") & Fungsi Kosongkan Data Sheet Aman
+// ==========================================================================
+const PROTECTED_SHEETS = ['SynthAl_Config', 'Ringkasan'];
+
+function onOpen() {
+  const ui = SpreadsheetApp.getUi();
+
+  const poMenu = ui.createMenu('Pre-Order (PO)')
+    .addItem('1. Kirim Email Konfirmasi 1-Klik (ANTRIAN)', 'kirimKonfirmasiPO')
+    .addItem('2. Kirim Link Bayar Midtrans (SIAP_AKTIF)', 'kirimLinkBayarPO')
+    .addItem('3. Cek Status Pembayaran PO Sekarang', 'cekStatusPembayaranPO')
+    .addSeparator()
+    .addItem('Aktifkan Cek Otomatis PO Tiap 5 Menit', 'setupTriggerCekPO');
+
+  const clearMenu = ui.createMenu('Kosongkan Data Sheet')
+    .addItem('Kosongkan SynthAl_PreOrder', 'clearSheetPreOrder')
+    .addItem('Kosongkan SynthAl_WebOrders', 'clearSheetWebOrders')
+    .addItem('Kosongkan SynthAl_Testimoni', 'clearSheetTestimoni')
+    .addItem('Kosongkan SynthAl_NotifLog', 'clearSheetNotifLog')
+    .addItem('Kosongkan SynthAl_Data', 'clearSheetData')
+    .addItem('Kosongkan SynthAl_Transaksi', 'clearSheetTransaksi')
+    .addSeparator()
+    .addItem('Kosongkan Sheet yang Sedang Dibuka', 'clearActiveSheetSafe');
+
+  ui.createMenu('SynthAI Admin')
+    .addSubMenu(poMenu)
+    .addSubMenu(clearMenu)
+    .addToUi();
+}
+
+function reapplySheetValidation(sheet, sheetName) {
+  if (sheetName === 'SynthAl_PreOrder') {
+    const rule = SpreadsheetApp.newDataValidation()
+      .requireValueInList(['ANTRIAN', 'MENUNGGU_KONFIRMASI', 'SIAP_AKTIF', 'MENUNGGU_BAYAR', 'PAID', 'AKTIF', 'EXPIRED', 'BATAL'], true)
+      .setAllowInvalid(false)
+      .build();
+    sheet.getRange('J2:J1000').setDataValidation(rule);
+  } else if (sheetName === 'SynthAl_WebOrders') {
+    const rule = SpreadsheetApp.newDataValidation()
+      .requireValueInList(['PENDING', 'PAID', 'EXPIRED', 'CANCELLED', 'CHALLENGE'], true)
+      .setAllowInvalid(false)
+      .build();
+    sheet.getRange('K2:K1000').setDataValidation(rule);
+  } else if (sheetName === 'SynthAl_Testimoni') {
+    const rule = SpreadsheetApp.newDataValidation()
+      .requireValueInList(['Pending', 'Tampil'], true)
+      .setAllowInvalid(false)
+      .build();
+    sheet.getRange('H2:H1000').setDataValidation(rule);
+  }
+}
+
+function clearSheetDataSafe(sheetName) {
+  if (PROTECTED_SHEETS.indexOf(sheetName) !== -1) {
+    try {
+      SpreadsheetApp.getUi().alert('Sheet "' + sheetName + '" dilindungi dan tidak boleh dikosongkan.');
+    } catch (e) {}
+    return;
+  }
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(sheetName);
+  if (!sheet) {
+    try { SpreadsheetApp.getUi().alert('Sheet "' + sheetName + '" tidak ditemukan.'); } catch (e) {}
+    return;
+  }
+
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) {
+    try { SpreadsheetApp.getUi().alert('Data di sheet "' + sheetName + '" sudah kosong (hanya ada header).'); } catch (e) {}
+    return;
+  }
+
+  try {
+    const ui = SpreadsheetApp.getUi();
+    const resp = ui.alert(
+      'Konfirmasi Kosongkan Data',
+      'Apakah Anda yakin ingin menghapus semua data (' + (lastRow - 1) + ' baris) di sheet "' + sheetName + '"?\n\nHeader (baris 1) dan dropdown tetap aman.',
+      ui.ButtonSet.YES_NO
+    );
+    if (resp !== ui.Button.YES) return;
+  } catch (e) {}
+
+  if (sheet.getMaxRows() <= lastRow) {
+    sheet.insertRowAfter(lastRow);
+  }
+  sheet.deleteRows(2, lastRow - 1);
+  reapplySheetValidation(sheet, sheetName);
+
+  try {
+    SpreadsheetApp.getUi().alert('Berhasil! ' + (lastRow - 1) + ' baris data di "' + sheetName + '" telah dikosongkan.');
+  } catch (e) {}
+}
+
+function clearSheetPreOrder() { clearSheetDataSafe('SynthAl_PreOrder'); }
+function clearSheetWebOrders() { clearSheetDataSafe('SynthAl_WebOrders'); }
+function clearSheetTestimoni() { clearSheetDataSafe('SynthAl_Testimoni'); }
+function clearSheetNotifLog() { clearSheetDataSafe('SynthAl_NotifLog'); }
+function clearSheetData() { clearSheetDataSafe('SynthAl_Data'); }
+function clearSheetTransaksi() { clearSheetDataSafe('SynthAl_Transaksi'); }
+function clearActiveSheetSafe() {
+  const active = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  clearSheetDataSafe(active.getName());
+}

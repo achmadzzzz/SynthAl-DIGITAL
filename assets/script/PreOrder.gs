@@ -146,17 +146,6 @@ function buildPoEmailHtml(opts) {
   );
 }
 
-function onOpen() {
-  SpreadsheetApp.getUi()
-    .createMenu('SynthAI PO')
-    .addItem('1. Kirim Email Konfirmasi 1-Klik (ANTRIAN)', 'kirimKonfirmasiPO')
-    .addItem('2. Kirim Link Bayar Midtrans (SIAP_AKTIF)', 'kirimLinkBayarPO')
-    .addItem('3. Cek Status Pembayaran PO Sekarang', 'cekStatusPembayaranPO')
-    .addSeparator()
-    .addItem('Aktifkan Cek Otomatis Tiap 5 Menit', 'setupTriggerCekPO')
-    .addToUi();
-}
-
 function generatePoToken(poId, email) {
   const props = PropertiesService.getScriptProperties();
   const salt = (props.getProperty('MIDTRANS_SERVER_KEY') || 'SYNTHAI_PO_SALT').trim();
@@ -564,30 +553,52 @@ function kirimLinkBayarPO() {
 
     if (status !== 'SIAP_AKTIF' || existingLink) continue;
 
+    let midtransOrderId = poId;
     const snapPayload = {
-      transaction_details: { order_id: poId, gross_amount: harga },
+      transaction_details: { order_id: midtransOrderId, gross_amount: harga },
       item_details: [{ id: 'ai-ultra-po', price: harga, quantity: 1, name: (paket + ' (' + durasi + ')').substring(0, 50) }],
       customer_details: { first_name: nama.substring(0, 50), email: email },
       expiry: { unit: 'hours', duration: 24 }
     };
 
     try {
-      const res = UrlFetchApp.fetch(mt.snapUrl, {
+      let res = UrlFetchApp.fetch(mt.snapUrl, {
         method: 'post',
         contentType: 'application/json',
         headers: { Authorization: authHeader, Accept: 'application/json' },
         payload: JSON.stringify(snapPayload),
         muteHttpExceptions: true
       });
-      const code = res.getResponseCode();
-      const json = JSON.parse(res.getContentText() || '{}');
+      let code = res.getResponseCode();
+      let resText = res.getContentText() || '{}';
+
+      // Jika order_id sudah pernah dipakai di Midtrans (pesan Inggris atau Indonesia), retry otomatis dengan akhiran -Rxx
+      const resLower = resText.toLowerCase();
+      if (code === 400 && (resLower.indexOf('already been taken') !== -1 || resLower.indexOf('sudah digunakan') !== -1)) {
+        midtransOrderId = poId.replace(/-R\d+$/, '') + '-R' + Math.floor(10 + Math.random() * 90);
+        snapPayload.transaction_details.order_id = midtransOrderId;
+        res = UrlFetchApp.fetch(mt.snapUrl, {
+          method: 'post',
+          contentType: 'application/json',
+          headers: { Authorization: authHeader, Accept: 'application/json' },
+          payload: JSON.stringify(snapPayload),
+          muteHttpExceptions: true
+        });
+        code = res.getResponseCode();
+        resText = res.getContentText() || '{}';
+      }
+
+      const json = JSON.parse(resText);
 
       if (code >= 200 && code < 300 && json.redirect_url) {
+        if (midtransOrderId !== poId) {
+          sheet.getRange(i + 1, 2).setValue(midtransOrderId);
+        }
         sheet.getRange(i + 1, 11).setValue(json.redirect_url);
         sheet.getRange(i + 1, 10).setValue('MENUNGGU_BAYAR');
 
         const totalFmt = 'Rp ' + harga.toLocaleString('id-ID');
-        const subject = '[Tagihan Pre-Order] Tautan Pembayaran Google AI Ultra (' + poId + ') - ' + cfg.brandName;
+        const subject = '[Tagihan Pre-Order] Tautan Pembayaran Google AI Ultra (' + midtransOrderId + ') - ' + cfg.brandName;
         const body = 'Halo ' + nama + ',\n\nKuota grup Pre-Order ' + paket + ' (' + durasi + ') telah siap diaktifkan.\nSilakan selesaikan pembayaran sebesar ' + totalFmt + ' (batas waktu 24 jam) melalui tautan resmi Midtrans berikut:\n' + json.redirect_url + '\n\nHormat kami,\n' + cfg.brandName;
 
         const htmlBody = buildPoEmailHtml({
@@ -597,7 +608,7 @@ function kirimLinkBayarPO() {
           greetingHtml: 'Halo <strong>' + poEscHtml(nama) + '</strong>,',
           introHtml: 'Kuota grup Pre-Order <strong>' + poEscHtml(paket) + '</strong> telah siap untuk diaktifkan. Mohon selesaikan pembayaran melalui halaman resmi Midtrans (QRIS, BCA Virtual Account, DANA, atau ShopeePay) dalam batas waktu <strong>24 jam</strong>:',
           rows: [
-            { label: 'ID Pre-Order', value: poId },
+            { label: 'ID Pre-Order', value: midtransOrderId },
             { label: 'Paket', value: paket + ' (' + durasi + ')' },
             { label: 'Email Aktivasi', value: email },
             { label: 'Total Tagihan', value: totalFmt },
@@ -610,7 +621,7 @@ function kirimLinkBayarPO() {
         sendPoEmail(email, subject, body, htmlBody, cfg.brandName, ownerEmail);
         sentCount++;
       } else {
-        errorList.push(poId + ': HTTP ' + code + ' ' + res.getContentText());
+        errorList.push(midtransOrderId + ': HTTP ' + code + ' ' + resText);
       }
     } catch (err) {
       errorList.push(poId + ': ' + err.toString());

@@ -15,6 +15,10 @@ const PAYMENT_PACKAGES = {
     name: 'Google AI Plus - Paket Lega (Maks. 3 User)',
     prices: { '1': 55000, '3': 155000, '6': 299000, '12': 575000 }
   },
+  'plus-lega-4': {
+    name: 'Google AI Plus - Paket Lega (Maks. 4 User)',
+    prices: { '1': 45000, '3': 125000, '6': 239000, '12': 459000 }
+  },
   'plus-lega-2': {
     name: 'Google AI Plus - Paket Lega (Maks. 2 User)',
     prices: { '1': 69000, '3': 195000, '6': 379000, '12': 599000 }
@@ -26,6 +30,10 @@ const PAYMENT_PACKAGES = {
   'pro-lega': {
     name: 'Google AI Pro - Paket Lega (Maks. 3 User)',
     prices: { '1': 135000, '3': 380000, '6': 749000, '12': 1459000 }
+  },
+  'pro-lega-4': {
+    name: 'Google AI Pro - Paket Lega (Maks. 4 User)',
+    prices: { '1': 109000, '3': 309000, '6': 599000, '12': 1149000 }
   },
   'pro-lega-2': {
     name: 'Google AI Pro - Paket Lega (Maks. 2 User)',
